@@ -9,7 +9,7 @@ if (!process.env.CI && !process.env.DATABASE_URL && existsSync(".env")) {
 export default defineConfig({
   accountId: "f1b74ec0296ef8b6ca3adf1eef98771e",
   worker: defineWorker({
-    name: "santorini",
+    name: "saratorini",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-25",
     compatibilityFlags: ["nodejs_compat"],
