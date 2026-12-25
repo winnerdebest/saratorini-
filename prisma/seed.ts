@@ -247,7 +247,8 @@ async function main() {
     }
   }
 
-  // 4. Seed Demo Client + Sample Santorini Passport Application & Flight Request
+  // 4. Optional Demo Client (only seeded when SEED_DEMO_CLIENT=true)
+  if (process.env.SEED_DEMO_CLIENT === "true") {
   const demoEmail = "elena.vance@example.com";
   const demoHash = await bcrypt.hash("ClientPass2026!", 12);
   const demoUser = await prisma.user.upsert({
@@ -366,9 +367,11 @@ async function main() {
     },
   });
 
+  console.log(`Demo client login: ${demoEmail} / ClientPass2026!`);
+  }
+
   console.log("Seed completed successfully.");
   console.log(`Admin login: ${adminEmail} / ${adminPassword}`);
-  console.log(`Demo client login: ${demoEmail} / ClientPass2026!`);
 }
 
 main()
