@@ -42,6 +42,11 @@ export const metadata: Metadata = {
     "Apply online for your Santorini Passport, international passport renewals, travel visas, and airline bookings. Reviewed first, pay later by invoice.",
   applicationName: "Santorini Passport & Travel Agency",
   icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "any" },
+    ],
+    shortcut: "/favicon.ico",
     apple: "/apple-icon.png",
   },
   openGraph: {

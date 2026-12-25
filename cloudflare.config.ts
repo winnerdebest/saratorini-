@@ -37,6 +37,8 @@ export default defineConfig({
         "!/images/*",
         "!/opengraph-image.png",
         "!/apple-icon.png",
+        "!/icon.svg",
+        "!/favicon.ico",
       ],
     },
     env: {
