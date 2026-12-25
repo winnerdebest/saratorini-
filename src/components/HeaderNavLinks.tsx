@@ -64,7 +64,8 @@ export function isAuthNavItemActive(
     return (
       pathname === "/admin" ||
       pathname.startsWith("/admin/applications/") ||
-      pathname.startsWith("/admin/flights/")
+      pathname.startsWith("/admin/flights/") ||
+      pathname.startsWith("/admin/clients/")
     );
   }
 
