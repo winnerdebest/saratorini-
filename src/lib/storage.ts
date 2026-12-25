@@ -1,11 +1,4 @@
-import fs from "fs/promises";
-import path from "path";
-import crypto from "crypto";
-
-const STORAGE_ROOT = path.resolve(
-  process.cwd(),
-  process.env.STORAGE_DIR || "./storage/uploads"
-);
+import { prisma } from "./prisma";
 
 export const ALLOWED_DOC_MIMES = new Set([
   "application/pdf",
@@ -42,13 +35,10 @@ function sanitizeSegment(input: string): string {
   return input.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 64) || "file";
 }
 
-function resolveSafePath(storageKey: string): string {
-  const normalized = path.normalize(storageKey).replace(/^(\.\.(\/|\\|$))+/, "");
-  const fullPath = path.resolve(STORAGE_ROOT, normalized);
-  if (!fullPath.startsWith(STORAGE_ROOT)) {
-    throw new Error("Invalid storage path");
-  }
-  return fullPath;
+function randomHex(byteLength: number): string {
+  const bytes = new Uint8Array(byteLength);
+  globalThis.crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 export interface StoredFileResult {
@@ -84,31 +74,47 @@ export async function saveUploadedFile(params: {
     .split("/")
     .map((s) => sanitizeSegment(s))
     .join("/");
-  const uniqueName = `${Date.now()}-${crypto.randomBytes(6).toString("hex")}${ext}`;
+  const uniqueName = `${Date.now()}-${randomHex(6)}${ext}`;
   const storageKey = `${safeFolder}/${uniqueName}`;
-  const fullPath = resolveSafePath(storageKey);
+  const fileName = file.name.slice(0, 180) || `document${ext}`;
+  const data = new Uint8Array(await file.arrayBuffer());
 
-  await fs.mkdir(path.dirname(fullPath), { recursive: true });
-  const arrayBuffer = await file.arrayBuffer();
-  await fs.writeFile(fullPath, Buffer.from(arrayBuffer));
+  await prisma.storedFile.create({
+    data: {
+      storageKey,
+      fileName,
+      mimeType: file.type,
+      sizeBytes: file.size,
+      data,
+    },
+  });
 
   return {
     storageKey,
-    fileName: file.name.slice(0, 180) || `document${ext}`,
+    fileName,
     mimeType: file.type,
     sizeBytes: file.size,
   };
 }
 
-export async function readStoredFile(storageKey: string): Promise<Buffer> {
-  const fullPath = resolveSafePath(storageKey);
-  return fs.readFile(fullPath);
+export async function readStoredFile(storageKey: string): Promise<Uint8Array> {
+  const record = await prisma.storedFile.findUnique({
+    where: { storageKey },
+    select: { data: true },
+  });
+
+  if (!record) {
+    throw new Error("Stored file not found.");
+  }
+
+  return record.data;
 }
 
 export async function deleteStoredFile(storageKey: string): Promise<void> {
   try {
-    const fullPath = resolveSafePath(storageKey);
-    await fs.unlink(fullPath);
+    await prisma.storedFile.deleteMany({
+      where: { storageKey },
+    });
   } catch {
     // Ignore if already removed
   }

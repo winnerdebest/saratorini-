@@ -11,32 +11,48 @@
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "dev:vinext": "vite dev --port 3001",
+    "build:vinext": "prisma generate && vite build",
+    "start:vinext": "vite preview",
+    "deploy:vinext": "vinext-cloudflare deploy"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
-    "@prisma/client": "^6.6.0",
+    "@prisma/adapter-pg": "^6.19.3",
+    "@prisma/client": "^6.19.3",
+    "@vinext/cloudflare": "^1.5.1",
     "bcryptjs": "^3.0.3",
     "lucide-react": "^1.96.0",
     "next": "15.5.31",
-    "prisma": "^6.6.0",
-    "react": "19.1.0",
-    "react-dom": "19.1.0",
+    "pg": "^8.23.1",
+    "prisma": "^6.19.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-server-dom-webpack": "^19.3.1",
+    "vinext": "^1.4.9",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.3",
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^20",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.4.0",
+    "@vitejs/plugin-rsc": "^0.5.41",
+    "cf": "^1.4.0",
     "eslint": "^9",
     "eslint-config-next": "15.5.31",
     "tailwindcss": "^4",
     "tsx": "^4.23.16",
-    "typescript": "^5"
-  }
+    "typescript": "^5",
+    "vite": "^8.4.6"
+  },
+  "type": "module"
 }

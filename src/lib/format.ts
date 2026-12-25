@@ -1,11 +1,12 @@
-import crypto from "crypto";
-import { ApplicationStatus, DocumentStatus, FlightStatus } from "@prisma/client";
+import type { ApplicationStatus, DocumentStatus, FlightStatus } from "@prisma/client";
 
 export function generateTrackingCode(
   prefix: "SNT-PAS" | "SNT-FLT" | "SNT-PKG"
 ): string {
-  const num = crypto.randomInt(1000, 9999);
-  const suffix = crypto.randomBytes(1).toString("hex").toUpperCase();
+  const randomBytes = new Uint8Array(3);
+  globalThis.crypto.getRandomValues(randomBytes);
+  const num = 1000 + (((randomBytes[0] << 8) | randomBytes[1]) % 9000);
+  const suffix = randomBytes[2].toString(16).padStart(2, "0").toUpperCase();
   return `${prefix}-${num}${suffix}`;
 }
 

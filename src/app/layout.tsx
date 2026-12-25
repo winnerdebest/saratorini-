@@ -41,6 +41,9 @@ export const metadata: Metadata = {
   description:
     "Apply online for your Santorini Passport, international passport renewals, travel visas, and airline bookings. Reviewed first, pay later by invoice.",
   applicationName: "Santorini Passport & Travel Agency",
+  icons: {
+    apple: "/apple-icon.png",
+  },
   openGraph: {
     type: "website",
     locale: "en_US",
@@ -49,12 +52,21 @@ export const metadata: Metadata = {
     title: "Santorini — Passports, Travel Visas & International Flights",
     description:
       "Submit your Santorini Passport application, visa documents, or flight booking request online. Reviewed first, pay later by invoice inside your private portal.",
+    images: [
+      {
+        url: "/opengraph-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Santorini Passport & Travel Agency — Passports, Travel Visas & International Flights",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Santorini — Passports, Travel Visas & International Flights",
     description:
       "Apply online for your Santorini Passport, international travel visas, and flights. Reviewed first, pay only once approved.",
+    images: ["/opengraph-image.png"],
   },
 };
 
