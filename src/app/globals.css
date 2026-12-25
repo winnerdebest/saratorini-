@@ -84,6 +84,18 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
+/* Prevent iOS Safari auto-zoom on focused fields (< 16px) and accidental
+   double-tap zoom on form controls while keeping pinch-to-zoom accessible.
+   Unlayered so it cleanly overrides Tailwind v4 @layer utilities on touch/mobile. */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  select,
+  textarea {
+    font-size: 16px;
+    touch-action: manipulation;
+  }
+}
+
 /* Tactile press responsiveness for buttons */
 button:not(:disabled) {
   transition:
