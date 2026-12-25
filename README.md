@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Santorini Consular & Travel — Client Portal & Admin Desk
 
-## Getting Started
+International passport, visa, and private airline booking portal built with **Next.js 15 (App Router, TypeScript)**, **Tailwind CSS**, **Prisma ORM**, and **PostgreSQL**.
 
-First, run the development server:
+## Quick Local Setup
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. **Create the local PostgreSQL database** (if not created yet):
+   ```powershell
+   createdb -U postgres santorini
+   ```
+2. **Update `.env`** with your local PostgreSQL password:
+   ```env
+   DATABASE_URL="postgresql://postgres:YOUR_PASSWORD@localhost:5432/santorini?schema=public"
+   ADMIN_EMAIL="admin@santoriniconsular.com"
+   ADMIN_PASSWORD="SantoriniAdmin2026!"
+   STORAGE_DIR="./storage/uploads"
+   ```
+3. **Push the Prisma schema & seed initial services, admin account, and demo client**:
+   ```powershell
+   cd C:\Users\pc\Desktop\santorini
+   npm run db:push
+   npm run db:seed
+   ```
+4. **Start the development server**:
+   ```powershell
+   npm run dev
+   ```
+   Open [http://localhost:3000](http://localhost:3000).
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+5. **Optional — Visual Database Editor (Prisma Studio)**:
+   ```powershell
+   npm run db:studio
+   ```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Default Seeded Accounts (after `npm run db:seed`)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Admin Officer Desk (`/admin`)**:
+  - Email: `admin@santoriniconsular.com`
+  - Password: `SantoriniAdmin2026!`
+- **Demo Client Account (`/portal`)** *(includes an approved Santorini Passport dossier `SNT-PAS-4091` and a quoted flight request `SNT-FLT-8104`)*:
+  - Email: `elena.vance@example.com`
+  - Password: `ClientPass2026!`
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Key Features Implemented
+- **Direction B (Diplomatic Passport Heritage)** identity: Passport Navy (`#0E1B33`), Diplomatic Burgundy (`#6B1D2F`), Brushed Brass (`#A6833A`), Security Paper (`#F8F7F3`), Forest Verified (`#1B5E4B`), `Newsreader` + `IBM Plex Sans` + `IBM Plex Mono`.
+- **Authenticated Client Portal (`/portal`)**: Account registration with **profile portrait upload**, guided 4-step passport/visa application wizard (`/portal/apply`), concierge airline booking desk (`/portal/flights/new`), private dossiers with **conditional Santorini Passport booklet artwork**, live invoice & approval cards, and inline document re-uploads.
+- **Admin Approval Desk (`/admin`)**: Searchable review queues for passport/visa applications and flight bookings, inline document verification/re-upload flagging, one-click **Approve**, **Issue Invoice**, **Confirm Paid**, and **Mark Ticketed** actions, plus live service & agency contact editors.
+- **Windows Note**: Always run `npm run build` from the canonical path `C:\Users\pc\Desktop\santorini` (capital `Desktop`) to avoid duplicate React module casing warnings on Windows.

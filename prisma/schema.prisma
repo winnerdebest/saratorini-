@@ -1,0 +1,266 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CLIENT
+  ADMIN
+}
+
+enum ServiceCategory {
+  PASSPORT
+  VISA
+  CONCIERGE
+}
+
+enum UrgencyTier {
+  STANDARD
+  EXPRESS
+  URGENT
+}
+
+enum ApplicationStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  ACTION_REQUIRED
+  DOCS_VERIFIED
+  INVOICE_SENT
+  PAYMENT_CONFIRMED
+  APPROVED
+  PROCESSING
+  READY_FOR_DELIVERY
+  COMPLETED
+  CANCELLED
+}
+
+enum DocumentStatus {
+  PENDING
+  VERIFIED
+  REUPLOAD_REQUIRED
+}
+
+enum TripType {
+  ROUND_TRIP
+  ONE_WAY
+  MULTI_CITY
+}
+
+enum CabinClass {
+  ECONOMY
+  PREMIUM_ECONOMY
+  BUSINESS
+  FIRST
+}
+
+enum FlightStatus {
+  SUBMITTED
+  SEARCHING_FARES
+  QUOTE_AND_INVOICE_SENT
+  PAYMENT_CONFIRMED
+  APPROVED
+  TICKETED
+  COMPLETED
+  CANCELLED
+}
+
+model AgencySetting {
+  id                 String   @id @default("default")
+  agencyName         String   @default("Santorini Consular & Travel")
+  tagline            String   @default("Passports, visas, and private airline coordination—handled with quiet precision.")
+  whatsappNumber     String   @default("+15550192834")
+  supportEmail       String   @default("desk@santoriniconsular.com")
+  supportPhone       String   @default("+1 (555) 019-2834")
+  officeHours        String   @default("Mon–Sat · 08:30–19:00 UTC")
+  defaultInvoiceNote String   @default("Invoices are issued only after a consular officer reviews your submitted documents and confirms eligibility.")
+  updatedAt          DateTime @updatedAt
+}
+
+model User {
+  id               String          @id @default(cuid())
+  email            String          @unique
+  passwordHash     String
+  role             Role            @default(CLIENT)
+  fullName         String
+  phone            String?
+  whatsapp         String?
+  nationality      String?
+  avatarStorageKey String?
+  avatarMimeType   String?
+  sessions         Session[]
+  applications     Application[]
+  flightBookings   FlightBooking[]
+  billingPackage   BillingPackage?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Service {
+  id                 String               @id @default(cuid())
+  slug               String               @unique
+  name               String
+  category           ServiceCategory
+  summary            String
+  description        String
+  turnaroundLabel    String
+  startingFeeNote    String
+  showPassportVisual Boolean              @default(false)
+  passportVisualPath String?
+  isFeatured         Boolean              @default(false)
+  isActive           Boolean              @default(true)
+  sortOrder          Int                  @default(0)
+  requirements       ServiceRequirement[]
+  applications       Application[]
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+}
+
+model ServiceRequirement {
+  id              String                @id @default(cuid())
+  serviceId       String
+  service         Service               @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  title           String
+  description     String
+  isRequired      Boolean               @default(true)
+  acceptedFormats String                @default("PDF, JPG, PNG")
+  sortOrder       Int                   @default(0)
+  documents       ApplicationDocument[]
+
+  @@index([serviceId])
+}
+
+model Application {
+  id                  String                @id @default(cuid())
+  trackingCode        String                @unique
+  userId              String
+  user                User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  serviceId           String
+  service             Service               @relation(fields: [serviceId], references: [id])
+  status              ApplicationStatus     @default(SUBMITTED)
+  fullName            String
+  email               String
+  phone               String
+  whatsapp            String?
+  nationality         String
+  destinationCountry  String?
+  targetTravelDate    DateTime?
+  passportNumber      String?
+  urgencyTier         UrgencyTier           @default(STANDARD)
+  clientNotes         String?
+  // Client-facing agency review, invoice & approval fields
+  publicStatusNote    String?
+  invoiceReference    String?
+  invoiceAmount       String?
+  invoiceCurrency     String                @default("USD")
+  invoiceUrl          String?
+  paymentInstructions String?
+  approvalNotes       String?
+  approvalDocumentUrl String?
+  approvedAt          DateTime?
+  // Internal staff-only field (never rendered in client portal)
+  internalNotes       String?
+  documents           ApplicationDocument[]
+  linkedFlights       FlightBooking[]
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+
+  @@index([userId])
+  @@index([serviceId])
+  @@index([status])
+}
+
+model ApplicationDocument {
+  id            String              @id @default(cuid())
+  applicationId String
+  application   Application         @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  requirementId String?
+  requirement   ServiceRequirement? @relation(fields: [requirementId], references: [id], onDelete: SetNull)
+  label         String
+  fileName      String
+  storageKey    String
+  mimeType      String
+  sizeBytes     Int
+  status        DocumentStatus      @default(PENDING)
+  reviewerNote  String?
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  @@index([applicationId])
+}
+
+model FlightBooking {
+  id                  String       @id @default(cuid())
+  trackingCode        String       @unique
+  userId              String
+  user                User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  applicationId       String?
+  application         Application? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  status              FlightStatus @default(SUBMITTED)
+  tripType            TripType     @default(ROUND_TRIP)
+  origin              String
+  destination         String
+  departureDate       DateTime
+  returnDate          DateTime?
+  isFlexibleDates     Boolean      @default(false)
+  adults              Int          @default(1)
+  children            Int          @default(0)
+  infants             Int          @default(0)
+  cabinClass          CabinClass   @default(ECONOMY)
+  preferredAirline    String?
+  multiCityLegs       Json?
+  specialRequests     String?
+  fullName            String
+  email               String
+  phone               String
+  whatsapp            String?
+  passportCountry     String?
+  // Client-facing quote, invoice & ticketing fields
+  publicStatusNote    String?
+  proposedItinerary   String?
+  invoiceReference    String?
+  invoiceAmount       String?
+  invoiceCurrency     String       @default("USD")
+  invoiceUrl          String?
+  paymentInstructions String?
+  approvalNotes       String?
+  eticketUrl          String?
+  approvedAt          DateTime?
+  // Internal staff-only notes
+  internalNotes       String?
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+
+  @@index([userId])
+  @@index([applicationId])
+  @@index([status])
+}
+
+model BillingPackage {
+  id                   String   @id @default(cuid())
+  packageCode          String   @unique
+  userId               String   @unique
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bundleOverrideAmount String?
+  currency             String   @default("USD")
+  paymentInstructions  String?
+  invoiceUrl           String?
+  approvalSummary      String?
+  isPaid               Boolean  @default(false)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+}
