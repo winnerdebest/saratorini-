@@ -4,13 +4,14 @@ import { CombinedBillingSummary } from "@/lib/billing";
 import { buildMailtoUrl } from "@/lib/format";
 import { StatusStamp } from "./StatusStamp";
 import {
+  ArrowUpRight,
+  BookOpen,
   CheckCircle2,
   ExternalLink,
   Mail,
   Plane,
-  BookOpen,
   Receipt,
-  PackageCheck,
+  ShieldCheck,
 } from "lucide-react";
 
 interface UnifiedPackageCardProps {
@@ -52,13 +53,22 @@ export function UnifiedPackageCard({
     congratsHeadline = "Your Travel Package & Combined Invoice";
   }
 
+  const clearanceHeading =
+    passportApproved && flightApproved
+      ? "Flight ticket & passport cleared for dispatch"
+      : passportApproved
+      ? "Passport dossier cleared for dispatch"
+      : "International flight cleared for ticketing";
+
   const contactUrl = buildMailtoUrl(
     supportEmail,
     `Santorini Package Payment & Delivery Confirmation${
       summary.packageCode ? ` (${summary.packageCode})` : ""
     }`,
     `Hello Santorini Desk,\n\nI am ${clientName} writing regarding my ${
-      hasBothTypes ? "approved flight ticket and passport delivery package" : "approved file"
+      hasBothTypes
+        ? "approved flight ticket and passport delivery package"
+        : "approved file"
     } (${refList})${
       summary.finalTotalDisplay
         ? ` — Total: ${summary.currency} ${summary.finalTotalDisplay}`
@@ -67,52 +77,57 @@ export function UnifiedPackageCard({
   );
 
   return (
-    <section className="bg-surface border border-stone-line rounded-[6px] overflow-hidden shadow-[0_12px_32px_rgba(14,27,51,0.07)]">
-      {/* Top Banner */}
-      <div className="px-5 sm:px-7 py-5 bg-navy text-paper flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-1 max-w-2xl">
-          {summary.packageCode && (
-            <p className="font-mono text-[11.5px] text-brass-light tracking-[0.08em] uppercase">
-              PACKAGE · {summary.packageCode}
-            </p>
-          )}
-          <h2 className="font-serif text-[24px] sm:text-[28px] leading-snug">
+    <section
+      aria-label="Official Clearance and Combined Invoice"
+      className="bg-surface rounded-[10px] overflow-hidden folio-shadow"
+    >
+      {/* Authoritative Consular Header Band (no eyebrow kicker above heading) */}
+      <div className="px-6 sm:px-8 py-6 bg-navy text-paper security-watermark-dark border-b border-brass/40 flex flex-col md:flex-row md:items-start justify-between gap-4">
+        <div className="space-y-2 max-w-2xl">
+          <h2 className="font-serif text-[25px] sm:text-[30px] leading-[1.16] tracking-[-0.02em] text-paper">
             {congratsHeadline}
           </h2>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-paper/80">
+            {summary.packageCode && (
+              <span className="font-mono tracking-[0.06em] text-brass-light">
+                Package {summary.packageCode}
+              </span>
+            )}
+            <span className="tabular-nums">
+              {summary.items.length}{" "}
+              {summary.items.length === 1 ? "file included" : "files included"}
+            </span>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0 md:pt-1">
           {summary.isFullyApproved && (
-            <span className="inline-flex items-center gap-1.5 font-mono text-[11.5px] uppercase tracking-[0.07em] px-3 py-1 rounded-[3px] bg-verified text-paper font-semibold">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              {hasBothTypes ? "Flight & Passport Approved" : "Approved"}
+            <span className="inline-flex items-center gap-1.5 font-mono text-[11.5px] uppercase tracking-[0.06em] px-3 py-1.5 rounded-[4px] bg-verified text-paper font-semibold">
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                {hasBothTypes ? "Flight & Passport Approved" : "Approved"}
+              </span>
             </span>
           )}
           {summary.isPaid && (
-            <span className="font-mono text-[11.5px] uppercase tracking-[0.07em] px-3 py-1 rounded-[3px] border border-brass-light text-brass-light font-semibold">
+            <span className="inline-flex items-center font-mono text-[11.5px] uppercase tracking-[0.06em] px-3 py-1.5 rounded-[4px] ring-1 ring-inset ring-brass-light/70 text-brass-light font-semibold">
               Paid
             </span>
           )}
         </div>
       </div>
 
-      {/* Main Split Body */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-stone-line">
-        {/* LEFT: APPROVAL MESSAGE, PASSPORT PREVIEW & INCLUDED ITEMS */}
-        <div className="lg:col-span-7 p-5 sm:p-7 space-y-5">
+      {/* Main Folio Split: Clearance & Manifest (left) | Consular Ledger (right) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-stone-subtle">
+        {/* LEFT COLUMN: CLEARANCE SUMMARY, PASSPORT VISUAL & PACKAGE MANIFEST */}
+        <div className="lg:col-span-7 p-6 sm:p-8 space-y-7">
           {(passportApproved || flightApproved) && (
-            <div className="p-4 sm:p-5 rounded-[4px] bg-verified-soft border border-verified/40 space-y-2">
-              <div className="flex items-center gap-2 text-verified font-semibold text-[15px]">
-                <PackageCheck className="w-5 h-5 shrink-0" />
-                <span>
-                  {passportApproved && flightApproved
-                    ? "Congratulations — both your flight ticket and passport are approved"
-                    : passportApproved
-                    ? "Congratulations — your passport application is approved"
-                    : "Congratulations — your international flight is approved"}
-                </span>
+            <div className="p-5 rounded-[6px] bg-verified-soft/75 ring-1 ring-inset ring-verified/22 space-y-2">
+              <div className="flex items-center gap-2 text-[#154C3C] font-semibold text-[14.5px]">
+                <ShieldCheck className="w-4.5 h-4.5 shrink-0" />
+                <span>{clearanceHeading}</span>
               </div>
-              <p className="text-[14.5px] text-navy leading-relaxed">
+              <p className="text-[14.5px] text-navy leading-[1.6] max-w-[65ch]">
                 {summary.approvalSummary ||
                   (passportApproved && flightApproved
                     ? "Everything has passed our team's review. Your combined invoice on the right covers Interpol and passport clearance, plus direct delivery of your physical Santorini Passport and confirmed flight ticket once payment is confirmed."
@@ -124,20 +139,20 @@ export function UnifiedPackageCard({
           )}
 
           {summary.passportPreviewPath && (
-            <div className="flex flex-col sm:flex-row sm:items-center gap-4 pb-4 border-b border-stone-subtle">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-5 pt-1">
               <img
                 src={summary.passportPreviewPath}
                 alt="Santorini Passport"
-                className="w-24 h-28 object-cover object-center rounded-[4px] border border-stone-line shrink-0"
+                className="w-24 sm:w-28 h-28 sm:h-32 object-cover object-center rounded-[6px] ring-1 ring-inset ring-black/12 shadow-[0_6px_16px_rgba(14,27,51,0.12)] shrink-0"
               />
-              <div className="space-y-1">
-                <p className="font-serif text-[20px] text-navy">
+              <div className="space-y-1.5 min-w-0">
+                <h3 className="font-serif text-[21px] tracking-[-0.015em] text-navy leading-snug">
                   Santorini Passport &amp; Delivery Included
-                </p>
-                <p className="text-[13.5px] text-ink-muted leading-relaxed">
-                  Your approved Santorini Passport can be used to travel to
-                  any country and is prepared for secure courier delivery
-                  directly to your address once payment is confirmed
+                </h3>
+                <p className="text-[14px] text-ink-muted leading-[1.6] max-w-[54ch]">
+                  Your approved Santorini Passport can be used to travel to any
+                  country and is prepared for secure courier delivery directly
+                  to your address once payment is confirmed
                   {hasFlight
                     ? " alongside your confirmed airline e-ticket for departure on January 28th."
                     : "."}
@@ -146,29 +161,42 @@ export function UnifiedPackageCard({
             </div>
           )}
 
-          <div className="space-y-3">
-            <h3 className="font-mono text-[11.5px] uppercase tracking-[0.08em] text-ink-muted">
-              Included In Your Package ({summary.items.length})
-            </h3>
-            <ul className="divide-y divide-stone-subtle border border-stone-line rounded-[4px] bg-paper">
+          {/* Included Files Manifest — hairline rows, no nested card box */}
+          <div className="space-y-3 pt-1">
+            <div className="flex items-baseline justify-between gap-3">
+              <h3 className="text-[13px] font-semibold text-navy tracking-[0.01em]">
+                Included in your package
+              </h3>
+              <span className="font-mono text-[12px] text-ink-muted tabular-nums">
+                {summary.items.length}{" "}
+                {summary.items.length === 1 ? "item" : "items"}
+              </span>
+            </div>
+
+            <ul className="divide-y divide-stone-subtle border-y border-stone-subtle">
               {summary.items.map((item) => (
                 <li key={`${item.kind}-${item.id}`}>
                   <Link
                     href={item.href}
-                    className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-surface transition-colors"
+                    className="group py-4 px-2 -mx-2 rounded-[6px] flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-paper/90 transition-colors"
                   >
-                    <div className="flex items-start gap-3 min-w-0">
-                      {item.kind === "flight" ? (
-                        <Plane className="w-4 h-4 text-brass shrink-0 mt-1" />
-                      ) : (
-                        <BookOpen className="w-4 h-4 text-burgundy shrink-0 mt-1" />
-                      )}
+                    <div className="flex items-start gap-3.5 min-w-0">
+                      <span className="w-9 h-9 rounded-[6px] bg-paper-deep flex items-center justify-center shrink-0 mt-0.5">
+                        {item.kind === "flight" ? (
+                          <Plane className="w-4 h-4 text-brass" />
+                        ) : (
+                          <BookOpen className="w-4 h-4 text-burgundy" />
+                        )}
+                      </span>
                       <div className="min-w-0">
-                        <p className="font-medium text-[15px] text-navy leading-snug">
+                        <p className="font-medium text-[15px] text-navy leading-snug group-hover:text-navy-hover">
                           {item.label}
                         </p>
-                        <p className="font-mono text-[12px] text-ink-muted mt-0.5">
-                          {item.trackingCode} ·{" "}
+                        <p className="text-[13px] text-ink-muted mt-0.5 leading-snug">
+                          <span className="font-mono text-[12px] text-burgundy/90 font-medium">
+                            {item.trackingCode}
+                          </span>
+                          {" — "}
                           {item.kind === "flight"
                             ? "Confirmed flight ticket"
                             : "Interpol & passport clearance, with direct delivery"}
@@ -176,7 +204,7 @@ export function UnifiedPackageCard({
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-3 shrink-0 pl-7 sm:pl-0">
+                    <div className="flex flex-wrap items-center justify-between sm:justify-end gap-x-3 gap-y-2 shrink-0 pl-12 sm:pl-0">
                       <StatusStamp
                         label={
                           item.isApproved
@@ -185,11 +213,14 @@ export function UnifiedPackageCard({
                         }
                         tone={item.isApproved ? "verified" : "navy"}
                       />
-                      {item.amountDisplay && (
-                        <span className="font-mono text-[14px] font-semibold text-navy tabular-nums">
-                          {item.currency} {item.amountDisplay}
-                        </span>
-                      )}
+                      <div className="flex items-center gap-2">
+                        {item.amountDisplay && (
+                          <span className="font-mono text-[14px] font-semibold text-navy tabular-nums whitespace-nowrap">
+                            {item.currency} {item.amountDisplay}
+                          </span>
+                        )}
+                        <ArrowUpRight className="w-4 h-4 text-brass shrink-0" />
+                      </div>
                     </div>
                   </Link>
                 </li>
@@ -198,33 +229,49 @@ export function UnifiedPackageCard({
           </div>
         </div>
 
-        {/* RIGHT: COMBINED TOTAL PRICE + CLEAR EXPLANATION OF WHAT PAYMENT COVERS */}
-        <div className="lg:col-span-5 p-5 sm:p-7 bg-paper/60 flex flex-col justify-between gap-5">
-          <div className="space-y-4">
-            <div className="flex items-center gap-2 text-navy">
-              <Receipt className="w-5 h-5 text-brass" />
-              <h3 className="font-serif text-[23px]">Combined Invoice</h3>
+        {/* RIGHT COLUMN: CONSULAR STATEMENT OF ACCOUNT */}
+        <div className="lg:col-span-5 p-6 sm:p-8 bg-paper-deep/55 flex flex-col justify-between gap-6">
+          <div className="space-y-5">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 text-navy">
+                <Receipt className="w-5 h-5 text-brass shrink-0" />
+                <h3 className="font-serif text-[23px] tracking-[-0.015em] leading-none">
+                  Combined Invoice
+                </h3>
+              </div>
+              {summary.isPaid && (
+                <StatusStamp label="Paid" tone="verified" size="sm" />
+              )}
             </div>
 
-            {/* Crystal-Clear Statement of What They Are Paying For */}
-            <div className="p-3.5 rounded-[4px] bg-surface border border-stone-line space-y-1.5 text-[13.5px]">
-              <p className="font-semibold text-navy">What this payment covers:</p>
-              <ul className="space-y-1 text-ink-muted">
+            {/* Coverage list — hairline separated, no nested card box */}
+            <div className="pb-5 border-b border-stone-line/85 space-y-2.5 text-[13.5px]">
+              <p className="font-semibold text-navy">
+                What this payment covers
+              </p>
+              <ul className="space-y-2 text-ink-muted leading-snug">
                 {hasPassport && (
-                  <li className="flex items-start gap-2">
+                  <li className="flex items-start gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-verified shrink-0 mt-0.5" />
                     <span>
-                      <strong className="text-navy">Interpol and passport clearance</strong>,
-                      plus{" "}
-                      <strong className="text-navy">direct delivery to you</strong>
+                      <strong className="font-medium text-navy">
+                        Interpol and passport clearance
+                      </strong>
+                      , plus{" "}
+                      <strong className="font-medium text-navy">
+                        direct delivery to you
+                      </strong>
                     </span>
                   </li>
                 )}
                 {hasFlight && (
-                  <li className="flex items-start gap-2">
+                  <li className="flex items-start gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-verified shrink-0 mt-0.5" />
                     <span>
-                      Your <strong className="text-navy">confirmed flight ticket</strong>{" "}
+                      Your{" "}
+                      <strong className="font-medium text-navy">
+                        confirmed flight ticket
+                      </strong>{" "}
                       for your approved itinerary
                     </span>
                   </li>
@@ -232,20 +279,24 @@ export function UnifiedPackageCard({
               </ul>
             </div>
 
+            {/* Statement Breakdown & Total */}
             {summary.finalTotalDisplay ? (
-              <div className="space-y-3">
-                <dl className="space-y-2 text-[14px] pb-3 border-b border-stone-line">
+              <div className="space-y-5 pt-0.5">
+                <dl className="space-y-2.5 text-[14px]">
                   {summary.items.map((item) => (
                     <div
                       key={`line-${item.kind}-${item.id}`}
-                      className="flex items-start justify-between gap-4"
+                      className="flex items-baseline justify-between gap-4"
                     >
-                      <dt className="text-ink-muted">
+                      <dt className="text-ink-muted leading-snug">
                         {item.kind === "flight"
-                          ? `Flight Ticket (${item.label.replace(/^Flight:\s*/, "")})`
+                          ? `Flight Ticket (${item.label.replace(
+                              /^Flight:\s*/,
+                              ""
+                            )})`
                           : `${item.label} (with delivery)`}
                       </dt>
-                      <dd className="font-mono text-navy whitespace-nowrap tabular-nums">
+                      <dd className="font-mono text-[13.5px] text-navy whitespace-nowrap tabular-nums">
                         {item.amountDisplay
                           ? `${item.currency} ${item.amountDisplay}`
                           : "Pending quote"}
@@ -253,26 +304,29 @@ export function UnifiedPackageCard({
                     </div>
                   ))}
                   {summary.hasOverride && (
-                    <div className="flex items-center justify-between gap-4 text-[13px] text-verified pt-1">
-                      <dt>Combined Package Rate Applied</dt>
-                      <dd className="font-mono">Bundle Pricing</dd>
+                    <div className="flex items-center justify-between gap-4 text-[13px] text-[#154C3C] pt-1">
+                      <dt className="font-medium">
+                        Combined Package Rate Applied
+                      </dt>
+                      <dd className="font-mono text-[12px]">Bundle Pricing</dd>
                     </div>
                   )}
                 </dl>
 
-                <div className="p-4 bg-brass-soft border border-brass/60 rounded-[4px] flex items-baseline justify-between gap-3">
-                  <span className="font-mono text-[12px] uppercase tracking-[0.08em] text-[#6D5118] font-semibold">
+                {/* Ledger Total anchored by fine brass rule */}
+                <div className="pt-4 border-t-2 border-brass/75 space-y-1">
+                  <p className="text-[12.5px] font-medium text-[#5E4514]">
                     {summary.isPaid
-                      ? "Total Paid"
+                      ? "Total paid"
                       : "Outstanding clearance before flight"}
-                  </span>
-                  <span className="font-mono text-[26px] font-semibold text-navy tabular-nums">
+                  </p>
+                  <p className="font-mono text-[28px] sm:text-[31px] font-semibold tracking-[-0.02em] text-navy tabular-nums leading-tight">
                     {summary.currency} {summary.finalTotalDisplay}
-                  </span>
+                  </p>
                 </div>
               </div>
             ) : (
-              <p className="text-[14px] text-ink-muted leading-relaxed">
+              <p className="text-[14px] text-ink-muted leading-[1.6]">
                 Our team is finalizing your combined price. Once ready, your
                 single total covering your passport delivery and flight ticket
                 will appear right here.
@@ -280,11 +334,11 @@ export function UnifiedPackageCard({
             )}
 
             {summary.paymentInstructions && (
-              <div className="space-y-1 pt-1">
-                <p className="font-mono text-[11.5px] uppercase tracking-[0.07em] text-ink-muted">
-                  Payment Instructions
+              <div className="pt-4 border-t border-stone-line/85 space-y-1.5">
+                <p className="text-[12.5px] font-semibold text-navy">
+                  Payment instructions
                 </p>
-                <p className="text-[14px] text-navy leading-relaxed whitespace-pre-line">
+                <p className="text-[13.5px] text-navy/90 leading-[1.6] whitespace-pre-line">
                   {summary.paymentInstructions}
                 </p>
               </div>
@@ -297,21 +351,21 @@ export function UnifiedPackageCard({
                 href={summary.invoiceUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="min-h-[46px] flex items-center justify-center gap-2 w-full py-2.5 px-4 bg-navy text-paper text-[14.5px] font-medium rounded-[4px] hover:bg-navy-hover transition-colors"
+                className="min-h-[46px] flex items-center justify-center gap-2 w-full py-2.5 px-4 bg-navy text-paper text-[14.5px] font-medium rounded-[6px] hover:bg-navy-hover active:scale-[0.98] transition-[transform,background-color] duration-150"
               >
-                <ExternalLink className="w-4 h-4" />
+                <ExternalLink className="w-4 h-4 shrink-0" />
                 <span>Open Official Invoice</span>
               </a>
             )}
             <a
               href={contactUrl}
-              className={`min-h-[46px] flex items-center justify-center gap-2 w-full py-2.5 px-4 text-[14.5px] font-medium rounded-[4px] transition-colors ${
+              className={`min-h-[46px] flex items-center justify-center gap-2 w-full py-2.5 px-4 text-[14.5px] font-medium rounded-[6px] active:scale-[0.98] transition-[transform,background-color,border-color] duration-150 ${
                 summary.invoiceUrl
-                  ? "border border-brass bg-surface text-navy hover:bg-brass-soft"
+                  ? "border border-stone-line bg-surface text-navy hover:border-brass hover:bg-brass-soft/50"
                   : "bg-navy text-paper hover:bg-navy-hover"
               }`}
             >
-              <Mail className="w-4 h-4" />
+              <Mail className="w-4 h-4 shrink-0" />
               <span>Contact Us</span>
             </a>
           </div>

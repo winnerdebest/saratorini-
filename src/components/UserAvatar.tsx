@@ -15,8 +15,8 @@ const SIZE_MAP = {
   md: "w-12 h-12 text-sm",
   lg: "w-20 h-20 text-xl",
   xl: "w-28 h-28 text-2xl",
-  portrait: "w-28 h-28 sm:w-28 sm:h-32 text-2xl",
-  "portrait-lg": "w-32 h-32 sm:w-36 sm:h-40 text-3xl",
+  portrait: "w-24 h-28 sm:w-28 sm:h-32 text-2xl",
+  "portrait-lg": "w-28 h-32 sm:w-32 sm:h-38 text-3xl",
 };
 
 export function UserAvatar({
@@ -37,8 +37,8 @@ export function UserAvatar({
     variant === "portrait" || size === "portrait" || size === "portrait-lg";
 
   const shapeClass = isPortrait
-    ? "rounded-[8px] border border-stone-line ring-2 ring-brass/35 shadow-[0_6px_18px_rgba(14,27,51,0.12)]"
-    : "rounded-full border border-brass/70";
+    ? "rounded-[6px] ring-1 ring-inset ring-black/12 shadow-[0_4px_14px_rgba(14,27,51,0.1)]"
+    : "rounded-full ring-1 ring-inset ring-brass/50";
 
   if (hasAvatar) {
     return (
@@ -53,13 +53,16 @@ export function UserAvatar({
   return (
     <div
       aria-label={fullName}
-      className={`${SIZE_MAP[size]} ${shapeClass} bg-navy text-paper flex flex-col items-center justify-center font-serif font-medium tracking-wider shrink-0 select-none`}
+      className={`${SIZE_MAP[size]} ${shapeClass} bg-navy text-paper ${
+        isPortrait ? "security-watermark-dark" : ""
+      } flex flex-col items-center justify-center font-serif font-medium tracking-wider shrink-0 select-none`}
     >
       <span>{getInitials(fullName)}</span>
       {isPortrait && (
-        <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-brass-light mt-1">
-          Portrait
-        </span>
+        <span
+          aria-hidden="true"
+          className="w-7 h-px bg-brass-light/65 mt-2.5"
+        />
       )}
     </div>
   );

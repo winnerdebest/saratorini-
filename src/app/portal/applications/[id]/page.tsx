@@ -5,6 +5,11 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { StatusStamp } from "@/components/StatusStamp";
 import { UserAvatar } from "@/components/UserAvatar";
 import { ClientDocumentsSection } from "@/components/DocumentReuploadCard";
+import {
+  APPLICATION_MILESTONES,
+  DossierProgressRail,
+} from "@/components/DossierProgressRail";
+import { PortalDeskFooter } from "@/components/PortalDeskFooter";
 import { requireUser } from "@/lib/auth";
 import { getAgencySettings } from "@/lib/settings";
 import { prisma } from "@/lib/prisma";
@@ -18,22 +23,22 @@ import { Role } from "@prisma/client";
 import {
   ArrowLeft,
   CheckCircle2,
-  Receipt,
   ExternalLink,
-  Mail,
   FileCheck2,
-  Check,
+  Mail,
+  Receipt,
+  ShieldCheck,
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
-const MILESTONES = [
-  { step: 1, label: "Submitted" },
-  { step: 2, label: "Officer Review" },
-  { step: 3, label: "Docs & Invoice" },
-  { step: 4, label: "Approved" },
-  { step: 5, label: "Completed" },
-];
+function formatEnumLabel(value: string): string {
+  return value
+    .toLowerCase()
+    .split("_")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
 
 export default async function ClientApplicationDetailPage({
   params,
@@ -140,111 +145,102 @@ export default async function ClientApplicationDetailPage({
   return (
     <>
       <SiteHeader user={user} />
-      <main className="flex-1 max-w-6xl w-full mx-auto px-5 sm:px-8 py-10 space-y-8">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-8 sm:py-10 pb-16 space-y-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Link
             href="/portal"
-            className="inline-flex items-center gap-2 text-[14px] text-ink-muted hover:text-navy"
+            className="inline-flex items-center gap-2 text-[14px] font-medium text-ink-muted hover:text-navy transition-colors"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4 shrink-0" />
             <span>Back to Client Portal</span>
           </Link>
 
           <a
             href={contactEmailUrl}
-            className="inline-flex items-center gap-2 px-4 py-2 text-[13.5px] font-medium border border-brass text-navy bg-surface rounded-[4px] hover:bg-brass-soft transition-colors"
+            className="min-h-[40px] inline-flex items-center gap-2 px-4 py-2 text-[13.5px] font-medium border border-stone-line text-navy bg-surface rounded-[6px] hover:border-brass hover:bg-brass-soft/50 transition-colors"
           >
-            <Mail className="w-4 h-4 text-brass" />
+            <Mail className="w-4 h-4 text-brass shrink-0" />
             <span>Contact Us</span>
           </a>
         </div>
 
         {submitted === "1" && (
-          <div className="p-4 rounded-[4px] border border-verified/40 bg-verified-soft text-verified flex items-start gap-3 text-[14.5px]">
-            <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
-            <div>
-              <strong>Dossier lodged successfully.</strong> Reference{" "}
-              <span className="font-mono font-semibold">{application.trackingCode}</span>{" "}
+          <div className="p-4 sm:p-5 rounded-[8px] ring-1 ring-inset ring-verified/30 bg-verified-soft text-[#154C3C] flex items-start gap-3 text-[14.5px] animate-notice-in">
+            <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-verified" />
+            <div className="leading-relaxed">
+              <strong className="font-semibold">
+                Dossier lodged successfully.
+              </strong>{" "}
+              Reference{" "}
+              <span className="font-mono font-semibold">
+                {application.trackingCode}
+              </span>{" "}
               has been queued for consular review. Log back in anytime to view
               your officer review, official invoice, and approval confirmation.
             </div>
           </div>
         )}
 
-        {/* OFFICIAL DOSSIER HEADER */}
-        <section className="bg-surface border border-stone-line rounded-[6px] overflow-hidden">
-          <div className="h-1.5 bg-burgundy" />
-          <div className="p-5 sm:p-8 space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-2.5 pb-4 border-b border-stone-subtle">
-              <span className="font-mono text-[13px] font-semibold text-burgundy tracking-wider">
-                FILE · {application.trackingCode}
-              </span>
-              <StatusStamp label={meta.stamp} tone={meta.tone} size="md" />
+        {/* OFFICIAL DOSSIER HEADER FOLIO */}
+        <section className="bg-surface rounded-[10px] overflow-hidden folio-shadow">
+          <div className="px-6 sm:px-8 py-3.5 bg-navy text-paper security-watermark-dark border-b border-brass/40 flex flex-wrap items-center justify-between gap-2.5">
+            <div className="inline-flex items-center gap-2 text-[12.5px] font-medium tracking-[0.03em] text-paper/90">
+              <ShieldCheck className="w-4 h-4 text-brass-light shrink-0" />
+              <span>Consular Dossier</span>
             </div>
+            <span className="font-mono text-[12.5px] font-semibold tracking-[0.06em] text-brass-light">
+              FILE {application.trackingCode}
+            </span>
+          </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center gap-5">
-              <UserAvatar
-                userId={application.user.id}
-                fullName={application.fullName}
-                hasAvatar={Boolean(application.user.avatarStorageKey)}
-                cacheKey={application.user.updatedAt}
-                size="portrait"
-                variant="portrait"
-              />
-              <div className="space-y-1.5 min-w-0">
-                <h1 className="font-serif text-[28px] sm:text-[34px] text-navy leading-tight">
-                  {application.service.name}
-                </h1>
-                <p className="text-[14.5px] text-navy font-medium">
-                  {application.fullName}
-                </p>
-                <p className="text-[13.5px] text-ink-muted tabular-nums">
-                  Submitted {formatDate(application.createdAt)} · Updated{" "}
-                  {formatDate(application.updatedAt)}
-                </p>
+          <div className="p-6 sm:p-8 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-5 min-w-0">
+                <UserAvatar
+                  userId={application.user.id}
+                  fullName={application.fullName}
+                  hasAvatar={Boolean(application.user.avatarStorageKey)}
+                  cacheKey={application.user.updatedAt}
+                  size="portrait"
+                  variant="portrait"
+                />
+                <div className="space-y-1.5 min-w-0">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <h1 className="font-serif text-[28px] sm:text-[34px] tracking-[-0.02em] text-navy leading-[1.12]">
+                      {application.service.name}
+                    </h1>
+                  </div>
+                  <p className="text-[15px] text-navy font-medium">
+                    {application.fullName}
+                  </p>
+                  <p className="text-[13.5px] text-ink-muted tabular-nums">
+                    Submitted {formatDate(application.createdAt)} · Updated{" "}
+                    {formatDate(application.updatedAt)}
+                  </p>
+                </div>
+              </div>
+
+              <div className="self-start sm:self-center shrink-0">
+                <StatusStamp label={meta.stamp} tone={meta.tone} size="md" />
               </div>
             </div>
 
-            {/* Progress Stepper */}
             {application.status !== "CANCELLED" && (
-              <ol className="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-5 border-t border-stone-subtle">
-                {MILESTONES.map((m) => {
-                  const done = meta.step >= m.step;
-                  const current = meta.step === m.step;
-                  return (
-                    <li key={m.step} className="flex items-center gap-2.5">
-                      <span
-                        className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-mono font-semibold border shrink-0 ${
-                          done
-                            ? "bg-verified text-paper border-verified"
-                            : "bg-paper text-ink-muted border-stone-line"
-                        }`}
-                      >
-                        {done ? <Check className="w-3.5 h-3.5" /> : m.step}
-                      </span>
-                      <span
-                        className={`text-[13px] ${
-                          current
-                            ? "font-semibold text-navy"
-                            : done
-                            ? "text-navy/85"
-                            : "text-ink-muted"
-                        }`}
-                      >
-                        {m.label}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ol>
+              <div className="pt-5 border-t border-stone-subtle">
+                <DossierProgressRail
+                  milestones={APPLICATION_MILESTONES}
+                  currentStep={meta.step}
+                  variant="detailed"
+                />
+              </div>
             )}
 
             {application.publicStatusNote && (
-              <div className="p-4 bg-paper border border-stone-line rounded-[4px] text-[14.5px] text-navy leading-relaxed">
-                <p className="font-mono text-[11.5px] uppercase tracking-wider text-ink-muted mb-1">
+              <div className="p-4 sm:p-5 bg-paper rounded-[6px] ring-1 ring-inset ring-stone-line/80 text-[14.5px] text-navy leading-relaxed space-y-1">
+                <p className="text-[12px] font-semibold text-ink-muted">
                   Consular Officer Update
                 </p>
-                <p>{application.publicStatusNote}</p>
+                <p className="max-w-[72ch]">{application.publicStatusNote}</p>
               </div>
             )}
           </div>
@@ -253,10 +249,10 @@ export default async function ClientApplicationDetailPage({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* LEFT MAIN COLUMN */}
           <div className="lg:col-span-8 space-y-8">
-            {/* CONDITIONAL SANTORINI PASSPORT VISUAL (ONLY FOR SANTORINI PASSPORT) */}
+            {/* CONDITIONAL SANTORINI PASSPORT VISUAL */}
             {application.service.showPassportVisual &&
               application.service.passportVisualPath && (
-                <section className="bg-surface border border-stone-line rounded-[6px] overflow-hidden grid grid-cols-1 sm:grid-cols-12">
+                <section className="bg-surface border border-stone-line rounded-[8px] overflow-hidden grid grid-cols-1 sm:grid-cols-12">
                   <div className="sm:col-span-5 bg-paper-deep">
                     <img
                       src={application.service.passportVisualPath}
@@ -264,20 +260,25 @@ export default async function ClientApplicationDetailPage({
                       className="w-full h-full object-cover object-center aspect-[4/4.4]"
                     />
                   </div>
-                  <div className="sm:col-span-7 p-6 flex flex-col justify-center space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <StatusStamp label="SANTORINI PASSPORT" tone="navy" />
-                      {isApproved && <StatusStamp label="ISSUANCE APPROVED" tone="verified" />}
+                  <div className="sm:col-span-7 p-6 sm:p-7 flex flex-col justify-center space-y-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <StatusStamp label="Santorini Passport" tone="navy" />
+                      {isApproved && (
+                        <StatusStamp label="Issuance Approved" tone="verified" />
+                      )}
                     </div>
-                    <h2 className="font-serif text-[24px] text-navy leading-snug">
+                    <h2 className="font-serif text-[24px] tracking-[-0.015em] text-navy leading-snug">
                       {isApproved
                         ? "Your Santorini Passport Dossier Is Approved"
                         : "Santorini Passport Issuance File"}
                     </h2>
-                    <p className="text-[14px] text-ink-muted leading-relaxed">
-                      Holder: <strong className="text-navy">{application.fullName}</strong> (
-                      {application.nationality}).{" "}
-                      This passport can be used to travel to any country.{" "}
+                    <p className="text-[14px] text-ink-muted leading-[1.65]">
+                      Holder:{" "}
+                      <strong className="font-medium text-navy">
+                        {application.fullName}
+                      </strong>{" "}
+                      ({application.nationality}). This passport can be used to
+                      travel to any country.{" "}
                       {isApproved
                         ? "See your approval & next-step instructions below for booklet dispatch or private desk collection."
                         : "Your consular desk officer is reviewing your submitted records and portrait ahead of formal approval."}
@@ -288,27 +289,27 @@ export default async function ClientApplicationDetailPage({
 
             {/* APPROVAL & NEXT STEPS PANEL */}
             {showApprovalPanel && (
-              <section className="bg-verified-soft border border-verified/40 rounded-[6px] p-6 sm:p-7 space-y-3.5">
+              <section className="bg-verified-soft/80 ring-1 ring-inset ring-verified/25 rounded-[8px] p-6 sm:p-7 space-y-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5 text-verified">
-                    <FileCheck2 className="w-5 h-5" />
-                    <h2 className="font-serif text-[24px] text-navy">
+                  <div className="flex items-center gap-2.5 text-[#154C3C]">
+                    <FileCheck2 className="w-5 h-5 shrink-0" />
+                    <h2 className="font-serif text-[24px] tracking-[-0.015em] text-navy">
                       Congratulations! Your Passport Has Been Approved
                     </h2>
                   </div>
                   {application.approvedAt && (
-                    <span className="font-mono text-[12px] text-verified">
+                    <span className="font-mono text-[12px] text-[#154C3C] tabular-nums">
                       Approved {formatDate(application.approvedAt)}
                     </span>
                   )}
                 </div>
 
                 {application.approvalNotes ? (
-                  <p className="text-[14.5px] text-navy leading-relaxed whitespace-pre-line">
+                  <p className="text-[14.5px] text-navy leading-[1.65] whitespace-pre-line max-w-[68ch]">
                     {application.approvalNotes}
                   </p>
                 ) : (
-                  <p className="text-[14.5px] text-navy leading-relaxed">
+                  <p className="text-[14.5px] text-navy leading-[1.65] max-w-[68ch]">
                     Your application has been formally approved by the Santorini
                     consular desk. Our team will post final dispatch or
                     collection details right here.
@@ -321,9 +322,9 @@ export default async function ClientApplicationDetailPage({
                       href={application.approvalDocumentUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-2 px-4 py-2.5 bg-verified text-paper text-[14px] font-medium rounded-[4px] hover:opacity-95 transition-opacity"
+                      className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 bg-verified text-paper text-[14px] font-medium rounded-[6px] hover:opacity-95 transition-opacity"
                     >
-                      <ExternalLink className="w-4 h-4" />
+                      <ExternalLink className="w-4 h-4 shrink-0" />
                       <span>Open Official Approval Document</span>
                     </a>
                   </div>
@@ -331,7 +332,7 @@ export default async function ClientApplicationDetailPage({
               </section>
             )}
 
-            {/* DOCUMENTS (read-only & hidden if empty once approved/finalized) */}
+            {/* DOCUMENTS */}
             <ClientDocumentsSection
               applicationId={application.id}
               documents={application.documents}
@@ -339,30 +340,36 @@ export default async function ClientApplicationDetailPage({
             />
 
             {/* SUBMITTED APPLICATION PARTICULARS */}
-            <section className="bg-surface border border-stone-line rounded-[6px] overflow-hidden">
-              <div className="px-6 py-4 bg-paper-deep border-b border-stone-line">
-                <h2 className="font-serif text-[22px] text-navy">
+            <section className="bg-surface border border-stone-line rounded-[8px] overflow-hidden">
+              <div className="px-6 py-4 bg-paper-deep/65 border-b border-stone-line">
+                <h2 className="font-serif text-[22px] tracking-[-0.015em] text-navy">
                   Submitted Applicant Particulars
                 </h2>
               </div>
               <dl className="divide-y divide-stone-subtle text-[14.5px]">
                 <div className="px-6 py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <dt className="text-ink-muted">Full Legal Name</dt>
-                  <dd className="sm:col-span-2 font-medium text-navy">{application.fullName}</dd>
+                  <dd className="sm:col-span-2 font-medium text-navy">
+                    {application.fullName}
+                  </dd>
                 </div>
                 <div className="px-6 py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <dt className="text-ink-muted">Nationality</dt>
-                  <dd className="sm:col-span-2 text-navy">{application.nationality}</dd>
+                  <dd className="sm:col-span-2 text-navy">
+                    {application.nationality}
+                  </dd>
                 </div>
                 <div className="px-6 py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <dt className="text-ink-muted">Email &amp; Phone</dt>
-                  <dd className="sm:col-span-2 text-navy">
+                  <dd className="sm:col-span-2 text-navy tabular-nums">
                     {application.email} · {application.phone}
                   </dd>
                 </div>
                 <div className="px-6 py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <dt className="text-ink-muted">Region &amp; Target Departure</dt>
-                  <dd className="sm:col-span-2 text-navy">
+                  <dt className="text-ink-muted">
+                    Region &amp; Target Departure
+                  </dt>
+                  <dd className="sm:col-span-2 text-navy tabular-nums">
                     {application.destinationCountry || "International"} ·{" "}
                     {formatDate(application.targetTravelDate)}
                   </dd>
@@ -377,14 +384,14 @@ export default async function ClientApplicationDetailPage({
                 )}
                 <div className="px-6 py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <dt className="text-ink-muted">Handling Priority</dt>
-                  <dd className="sm:col-span-2 font-mono text-[13px] text-navy">
-                    {application.urgencyTier}
+                  <dd className="sm:col-span-2 text-navy font-medium">
+                    {formatEnumLabel(application.urgencyTier)}
                   </dd>
                 </div>
                 {application.clientNotes && (
                   <div className="px-6 py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <dt className="text-ink-muted">Applicant Notes</dt>
-                    <dd className="sm:col-span-2 text-navy whitespace-pre-line">
+                    <dd className="sm:col-span-2 text-navy whitespace-pre-line leading-relaxed">
                       {application.clientNotes}
                     </dd>
                   </div>
@@ -393,77 +400,86 @@ export default async function ClientApplicationDetailPage({
             </section>
           </div>
 
-          {/* RIGHT SIDEBAR: INVOICE & PAYMENT PANEL */}
+          {/* RIGHT SIDEBAR: OFFICIAL INVOICE LEDGER */}
           <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
-            <div className="bg-surface border border-stone-line rounded-[6px] overflow-hidden">
-              <div className="h-1.5 bg-brass" />
-              <div className="p-6 space-y-4">
-                <div className="flex items-center gap-2 text-navy">
-                  <Receipt className="w-5 h-5 text-brass" />
-                  <h2 className="font-serif text-[23px]">Official Invoice</h2>
-                </div>
+            <div className="bg-paper-deep/65 rounded-[10px] overflow-hidden folio-shadow">
+              <div className="px-6 py-4 bg-navy text-paper security-watermark-dark border-b border-brass/40 flex items-center gap-2.5">
+                <Receipt className="w-4.5 h-4.5 text-brass-light shrink-0" />
+                <h2 className="font-serif text-[21px] tracking-[-0.015em] leading-none">
+                  Official Invoice
+                </h2>
+              </div>
 
+              <div className="p-6 space-y-5">
                 {hasInvoice ? (
                   <div className="space-y-4">
-                    <div className="p-4 bg-brass-soft border border-brass/50 rounded-[4px] space-y-1">
+                    <div className="pt-1 border-t-2 border-brass/75 space-y-1.5">
                       {application.invoiceReference && (
-                        <p className="font-mono text-[12px] text-[#73571E]">
-                          REF · {application.invoiceReference}
+                        <p className="font-mono text-[12px] text-[#5E4514]">
+                          Ref {application.invoiceReference}
                         </p>
                       )}
                       {application.invoiceAmount && (
-                        <p className="font-mono text-[26px] font-semibold text-navy tabular-nums">
-                          {application.invoiceCurrency} {application.invoiceAmount}
+                        <p className="font-mono text-[28px] font-semibold tracking-[-0.02em] text-navy tabular-nums leading-tight">
+                          {application.invoiceCurrency}{" "}
+                          {application.invoiceAmount}
                         </p>
                       )}
-                      <p className="text-[12.5px] text-[#6D5118] pt-1">
-                        Covers Interpol and passport clearance, plus direct delivery to you.
+                      <p className="text-[13px] text-ink-muted leading-snug pt-0.5">
+                        Covers Interpol and passport clearance, plus direct
+                        delivery to you.
                       </p>
                     </div>
 
                     {application.paymentInstructions && (
-                      <div className="space-y-1">
-                        <p className="text-[12px] font-mono uppercase tracking-wider text-ink-muted">
-                          Payment Instructions
+                      <div className="pt-4 border-t border-stone-line/85 space-y-1.5">
+                        <p className="text-[12.5px] font-semibold text-navy">
+                          Payment instructions
                         </p>
-                        <p className="text-[14px] text-navy leading-relaxed whitespace-pre-line">
+                        <p className="text-[13.5px] text-navy/90 leading-[1.6] whitespace-pre-line">
                           {application.paymentInstructions}
                         </p>
                       </div>
                     )}
 
-                    {application.invoiceUrl && (
-                      <a
-                        href={application.invoiceUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="flex items-center justify-center gap-2 w-full py-2.5 px-4 bg-navy text-paper text-[14px] font-medium rounded-[4px] hover:bg-navy-hover transition-colors"
-                      >
-                        <ExternalLink className="w-4 h-4" />
-                        <span>Open Invoice / Payment Link</span>
-                      </a>
-                    )}
-
-                    <a
-                      href={buildMailtoUrl(
-                        settings.supportEmail,
-                        `Payment Confirmation: ${application.trackingCode}${application.invoiceReference ? ` (${application.invoiceReference})` : ""}`,
-                        `Hello Santorini Desk,\n\nI am confirming payment for application ${application.trackingCode}.`
+                    <div className="space-y-2.5 pt-1">
+                      {application.invoiceUrl && (
+                        <a
+                          href={application.invoiceUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="min-h-[44px] flex items-center justify-center gap-2 w-full py-2.5 px-4 bg-navy text-paper text-[14px] font-medium rounded-[6px] hover:bg-navy-hover active:scale-[0.98] transition-[transform,background-color] duration-150"
+                        >
+                          <ExternalLink className="w-4 h-4 shrink-0" />
+                          <span>Open Invoice / Payment Link</span>
+                        </a>
                       )}
-                      className="flex items-center justify-center gap-2 w-full py-2.5 px-4 border border-brass text-navy text-[13.5px] font-medium rounded-[4px] hover:bg-brass-soft transition-colors"
-                    >
-                      <Mail className="w-4 h-4 text-brass" />
-                      <span>Contact Us About Payment</span>
-                    </a>
+
+                      <a
+                        href={buildMailtoUrl(
+                          settings.supportEmail,
+                          `Payment Confirmation: ${application.trackingCode}${
+                            application.invoiceReference
+                              ? ` (${application.invoiceReference})`
+                              : ""
+                          }`,
+                          `Hello Santorini Desk,\n\nI am confirming payment for application ${application.trackingCode}.`
+                        )}
+                        className="min-h-[44px] flex items-center justify-center gap-2 w-full py-2.5 px-4 border border-stone-line bg-surface text-navy text-[13.5px] font-medium rounded-[6px] hover:border-brass hover:bg-brass-soft/50 active:scale-[0.98] transition-[transform,background-color,border-color] duration-150"
+                      >
+                        <Mail className="w-4 h-4 text-brass shrink-0" />
+                        <span>Contact Us About Payment</span>
+                      </a>
+                    </div>
                   </div>
                 ) : (
-                  <div className="space-y-3 text-[14px] text-ink-muted leading-relaxed">
+                  <div className="space-y-3 text-[14px] text-ink-muted leading-[1.6]">
                     <p>
                       Your invoice has not been issued yet. No payment is due
                       until a Santorini officer completes the review of your
                       submitted details and documents.
                     </p>
-                    <p className="text-[13px] text-navy/80">
+                    <p className="text-[13.5px] text-navy/85">
                       Once reviewed, your invoice amount and payment
                       instructions will appear directly inside this panel.
                     </p>
@@ -471,9 +487,9 @@ export default async function ClientApplicationDetailPage({
                 )}
 
                 {combined.items.length > 1 && combined.finalTotalDisplay && (
-                  <div className="pt-4 border-t border-stone-subtle space-y-2">
-                    <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted">
-                      Combined Package Total
+                  <div className="pt-4 border-t border-stone-line/85 space-y-1.5">
+                    <p className="text-[12px] font-medium text-ink-muted">
+                      Combined package total
                     </p>
                     <p className="font-mono text-[20px] font-semibold text-navy tabular-nums">
                       {combined.currency} {combined.finalTotalDisplay}
@@ -483,7 +499,7 @@ export default async function ClientApplicationDetailPage({
                     </p>
                     <Link
                       href="/portal"
-                      className="inline-block text-[13.5px] font-medium text-navy underline underline-offset-4 decoration-brass hover:text-burgundy"
+                      className="inline-block pt-1 text-[13.5px] font-medium text-navy underline underline-offset-4 decoration-brass hover:text-burgundy transition-colors"
                     >
                       View combined package invoice
                     </Link>
@@ -494,6 +510,14 @@ export default async function ClientApplicationDetailPage({
           </aside>
         </div>
       </main>
+
+      <PortalDeskFooter
+        agencyName={settings.agencyName}
+        officeHours={settings.officeHours}
+        supportEmail={settings.supportEmail}
+        supportPhone={settings.supportPhone}
+        subject={`Application Inquiry: ${application.trackingCode}`}
+      />
     </>
   );
 }

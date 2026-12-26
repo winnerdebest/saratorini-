@@ -67,9 +67,9 @@ export function ClientDocumentsSection({
   }
 
   return (
-    <div className="bg-surface border border-stone-line rounded-[6px] overflow-hidden">
-      <div className="px-6 py-4 bg-paper-deep border-b border-stone-line flex items-center justify-between gap-4">
-        <h2 className="font-serif text-[22px] text-navy">
+    <div className="bg-surface border border-stone-line rounded-[8px] overflow-hidden">
+      <div className="px-6 py-4 bg-paper-deep/65 border-b border-stone-line flex items-center justify-between gap-4">
+        <h2 className="font-serif text-[22px] tracking-[-0.015em] text-navy">
           Submitted Documentation
         </h2>
         <span className="font-mono text-[12px] text-ink-muted tabular-nums">
@@ -114,7 +114,7 @@ export function ClientDocumentsSection({
                       href={`/api/documents/${doc.id}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium border border-stone-line text-navy rounded-[4px] hover:border-navy transition-colors"
+                      className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium border border-stone-line text-navy rounded-[6px] hover:border-navy transition-colors"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
                       <span>View</span>
@@ -124,10 +124,10 @@ export function ClientDocumentsSection({
                       <>
                         <label
                           htmlFor={`reup-${doc.id}`}
-                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium rounded-[4px] cursor-pointer transition-colors ${
+                          className={`min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium rounded-[6px] cursor-pointer transition-colors ${
                             needsReupload
                               ? "bg-burgundy text-paper hover:bg-burgundy/90"
-                              : "border border-brass text-navy hover:bg-brass-soft"
+                              : "border border-stone-line text-navy hover:border-brass hover:bg-brass-soft/50"
                           }`}
                         >
                           {uploadingId === doc.id ? (
@@ -178,11 +178,11 @@ export function ClientDocumentsSection({
             value={newLabel}
             onChange={(e) => setNewLabel(e.target.value)}
             placeholder="Document title (e.g., Birth Certificate, Invitation Letter)"
-            className="flex-1 px-3.5 py-2 bg-surface border border-stone-line rounded-[4px] text-[14px] text-navy"
+            className="flex-1 min-h-[42px] px-3.5 py-2 bg-surface border border-stone-line rounded-[6px] text-[14px] text-navy"
           />
           <label
             htmlFor="add-extra-doc"
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-navy text-paper text-[13.5px] font-medium rounded-[4px] hover:bg-navy-hover cursor-pointer transition-colors shrink-0"
+            className="min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2 bg-navy text-paper text-[13.5px] font-medium rounded-[6px] hover:bg-navy-hover cursor-pointer transition-colors shrink-0"
           >
             {uploadingId === "new" ? (
               <Spinner />
