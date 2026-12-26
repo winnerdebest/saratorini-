@@ -670,7 +670,7 @@ export default async function ClientPortalPage({
                       <div className="md:col-span-4 lg:col-span-3 p-4 sm:p-6 bg-paper-deep/50 border-t md:border-t-0 md:border-l border-dashed border-stone-line flex flex-row md:flex-col items-center md:items-end justify-between gap-3">
                         <div className="md:text-right space-y-0.5">
                           <p className="text-[11.5px] font-medium text-ink-muted">
-                            {fl.invoiceAmount ? "Fare quote" : "Quote status"}
+                            {fl.invoiceAmount ? "Fare quote" : "Payment status"}
                           </p>
                           {fl.invoiceAmount ? (
                             <p className="font-mono text-[19px] font-semibold text-navy tabular-nums">
@@ -678,7 +678,11 @@ export default async function ClientPortalPage({
                             </p>
                           ) : (
                             <p className="text-[13.5px] font-medium text-navy/80">
-                              {meta.label}
+                              {["PAYMENT_CONFIRMED", "TICKETED", "COMPLETED"].includes(
+                                fl.status
+                              )
+                                ? "Paid"
+                                : meta.label}
                             </p>
                           )}
                         </div>

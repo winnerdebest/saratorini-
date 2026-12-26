@@ -358,9 +358,12 @@ export default async function ClientApplicationDetailPage({
                   </dd>
                 </div>
                 <div className="px-6 py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <dt className="text-ink-muted">Email &amp; Phone</dt>
+                  <dt className="text-ink-muted">
+                    {application.phone ? "Email & Phone" : "Email"}
+                  </dt>
                   <dd className="sm:col-span-2 text-navy tabular-nums">
-                    {application.email} · {application.phone}
+                    {application.email}
+                    {application.phone ? ` · ${application.phone}` : ""}
                   </dd>
                 </div>
                 <div className="px-6 py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2">

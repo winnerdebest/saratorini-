@@ -374,7 +374,8 @@ export default async function ClientFlightDetailPage({
                 <div className="px-6 py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <dt className="text-ink-muted">Lead Traveler</dt>
                   <dd className="sm:col-span-2 text-navy tabular-nums">
-                    {flight.fullName} · {flight.email} · {flight.phone}
+                    {flight.fullName} · {flight.email}
+                    {flight.phone ? ` · ${flight.phone}` : ""}
                   </dd>
                 </div>
                 {flight.specialRequests && (

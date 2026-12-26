@@ -302,6 +302,10 @@ export function UnifiedPackageCard({
                       <dd className="font-mono text-[13.5px] text-navy whitespace-nowrap tabular-nums">
                         {item.amountDisplay
                           ? `${item.currency} ${item.amountDisplay}`
+                          : ["PAYMENT_CONFIRMED", "TICKETED", "COMPLETED"].includes(
+                              item.status
+                            )
+                          ? "Paid"
                           : "Pending quote"}
                       </dd>
                     </div>
