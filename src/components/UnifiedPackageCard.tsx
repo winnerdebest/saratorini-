@@ -135,11 +135,12 @@ export function UnifiedPackageCard({
                   Santorini Passport &amp; Delivery Included
                 </p>
                 <p className="text-[13.5px] text-ink-muted leading-relaxed">
-                  Your approved Santorini Passport may be used for travel to
-                  other participating countries and is prepared for secure
-                  courier delivery directly to your address once payment is
-                  confirmed
-                  {hasFlight ? " alongside your confirmed airline e-ticket." : "."}
+                  Your approved Santorini Passport can be used to travel to
+                  any country and is prepared for secure courier delivery
+                  directly to your address once payment is confirmed
+                  {hasFlight
+                    ? " alongside your confirmed airline e-ticket for departure on January 28th."
+                    : "."}
                 </p>
               </div>
             </div>
