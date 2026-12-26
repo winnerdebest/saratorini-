@@ -82,9 +82,9 @@ export function UnifiedPackageCard({
       className="bg-surface rounded-[10px] overflow-hidden folio-shadow"
     >
       {/* Authoritative Consular Header Band (no eyebrow kicker above heading) */}
-      <div className="px-6 sm:px-8 py-6 bg-navy text-paper security-watermark-dark border-b border-brass/40 flex flex-col md:flex-row md:items-start justify-between gap-4">
-        <div className="space-y-2 max-w-2xl">
-          <h2 className="font-serif text-[25px] sm:text-[30px] leading-[1.16] tracking-[-0.02em] text-paper">
+      <div className="px-4 sm:px-8 py-5 sm:py-6 bg-navy text-paper security-watermark-dark border-b border-brass/40 flex flex-col md:flex-row md:items-start justify-between gap-3.5 sm:gap-4">
+        <div className="space-y-1.5 sm:space-y-2 max-w-2xl">
+          <h2 className="font-serif text-[23px] sm:text-[30px] leading-[1.18] sm:leading-[1.16] tracking-[-0.02em] text-paper">
             {congratsHeadline}
           </h2>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-paper/80">
@@ -120,14 +120,14 @@ export function UnifiedPackageCard({
       {/* Main Folio Split: Clearance & Manifest (left) | Consular Ledger (right) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-stone-subtle">
         {/* LEFT COLUMN: CLEARANCE SUMMARY, PASSPORT VISUAL & PACKAGE MANIFEST */}
-        <div className="lg:col-span-7 p-6 sm:p-8 space-y-7">
+        <div className="lg:col-span-7 p-4 sm:p-8 space-y-5 sm:space-y-7">
           {(passportApproved || flightApproved) && (
-            <div className="p-5 rounded-[6px] bg-verified-soft/75 ring-1 ring-inset ring-verified/22 space-y-2">
-              <div className="flex items-center gap-2 text-[#154C3C] font-semibold text-[14.5px]">
+            <div className="p-4 sm:p-5 rounded-[6px] bg-verified-soft/75 ring-1 ring-inset ring-verified/22 space-y-1.5 sm:space-y-2">
+              <div className="flex items-center gap-2 text-[#154C3C] font-semibold text-[14px] sm:text-[14.5px]">
                 <ShieldCheck className="w-4.5 h-4.5 shrink-0" />
                 <span>{clearanceHeading}</span>
               </div>
-              <p className="text-[14.5px] text-navy leading-[1.6] max-w-[65ch]">
+              <p className="text-[14px] sm:text-[14.5px] text-navy leading-[1.6] max-w-[65ch]">
                 {summary.approvalSummary ||
                   (passportApproved && flightApproved
                     ? "Everything has passed our team's review. Your combined invoice on the right covers Interpol and passport clearance, plus direct delivery of your physical Santorini Passport and confirmed flight ticket once payment is confirmed."
@@ -139,25 +139,28 @@ export function UnifiedPackageCard({
           )}
 
           {summary.passportPreviewPath && (
-            <div className="flex flex-col sm:flex-row sm:items-center gap-5 pt-1">
+            <div className="rounded-[8px] bg-paper/85 ring-1 ring-inset ring-stone-subtle p-4 sm:rounded-none sm:bg-transparent sm:ring-0 sm:p-0 sm:pt-1 grid grid-cols-[76px_1fr] sm:grid-cols-[112px_1fr] gap-x-4 sm:gap-x-5 gap-y-3 sm:gap-y-1.5 items-center">
               <img
                 src={summary.passportPreviewPath}
                 alt="Santorini Passport"
-                className="w-24 sm:w-28 h-28 sm:h-32 object-cover object-center rounded-[6px] ring-1 ring-inset ring-black/12 shadow-[0_6px_16px_rgba(14,27,51,0.12)] shrink-0"
+                className="w-[76px] h-[92px] sm:w-28 sm:h-32 sm:row-span-2 object-cover object-center rounded-[6px] ring-1 ring-inset ring-black/12 shadow-[0_6px_16px_rgba(14,27,51,0.12)]"
               />
-              <div className="space-y-1.5 min-w-0">
-                <h3 className="font-serif text-[21px] tracking-[-0.015em] text-navy leading-snug">
+              <div className="min-w-0 space-y-1 sm:self-end">
+                <h3 className="font-serif text-[19px] sm:text-[21px] tracking-[-0.015em] text-navy leading-snug">
                   Santorini Passport &amp; Delivery Included
                 </h3>
-                <p className="text-[14px] text-ink-muted leading-[1.6] max-w-[54ch]">
-                  Your approved Santorini Passport can be used to travel to any
-                  country and is prepared for secure courier delivery directly
-                  to your address once payment is confirmed
-                  {hasFlight
-                    ? " alongside your confirmed airline e-ticket for departure on January 28th."
-                    : "."}
+                <p className="text-[12px] font-medium text-[#5E4514] sm:hidden">
+                  Worldwide travel · Direct courier
                 </p>
               </div>
+              <p className="col-span-2 sm:col-span-1 sm:self-start text-[13.5px] sm:text-[14px] text-ink-muted leading-[1.6] max-w-[54ch]">
+                Your approved Santorini Passport can be used to travel to any
+                country and is prepared for secure courier delivery directly
+                to your address once payment is confirmed
+                {hasFlight
+                  ? " alongside your confirmed airline e-ticket for departure on January 28th."
+                  : "."}
+              </p>
             </div>
           )}
 
@@ -204,7 +207,7 @@ export function UnifiedPackageCard({
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between sm:justify-end gap-x-3 gap-y-2 shrink-0 pl-12 sm:pl-0">
+                    <div className="flex flex-wrap items-center justify-between sm:justify-end gap-x-3 gap-y-2 shrink-0 w-full sm:w-auto pt-1 sm:pt-0">
                       <StatusStamp
                         label={
                           item.isApproved
@@ -230,7 +233,7 @@ export function UnifiedPackageCard({
         </div>
 
         {/* RIGHT COLUMN: CONSULAR STATEMENT OF ACCOUNT */}
-        <div className="lg:col-span-5 p-6 sm:p-8 bg-paper-deep/55 flex flex-col justify-between gap-6">
+        <div className="lg:col-span-5 p-4 sm:p-8 bg-paper-deep/55 flex flex-col justify-between gap-5 sm:gap-6">
           <div className="space-y-5">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 text-navy">

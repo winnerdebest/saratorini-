@@ -15,8 +15,8 @@ const SIZE_MAP = {
   md: "w-12 h-12 text-sm",
   lg: "w-20 h-20 text-xl",
   xl: "w-28 h-28 text-2xl",
-  portrait: "w-24 h-28 sm:w-28 sm:h-32 text-2xl",
-  "portrait-lg": "w-28 h-32 sm:w-32 sm:h-38 text-3xl",
+  portrait: "w-[72px] h-[86px] sm:w-28 sm:h-32 text-xl sm:text-2xl",
+  "portrait-lg": "w-[76px] h-[90px] sm:w-32 sm:h-38 text-2xl sm:text-3xl",
 };
 
 export function UserAvatar({

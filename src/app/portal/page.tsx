@@ -113,7 +113,7 @@ export default async function ClientPortalPage({
   return (
     <>
       <SiteHeader user={user} />
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-8 sm:py-12 pb-16 space-y-11">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-6 sm:py-12 pb-14 sm:pb-16 space-y-7 sm:space-y-11">
         {submitted === "package" && (
           <div className="p-4 sm:p-5 rounded-[8px] ring-1 ring-inset ring-verified/30 bg-verified-soft text-[#154C3C] flex items-start gap-3 text-[14.5px] animate-notice-in">
             <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-verified" />
@@ -133,7 +133,7 @@ export default async function ClientPortalPage({
           className="bg-surface rounded-[10px] overflow-hidden folio-shadow"
         >
           {/* Consular Top Band */}
-          <div className="px-6 sm:px-8 py-3.5 bg-navy text-paper security-watermark-dark border-b border-brass/40 flex flex-wrap items-center justify-between gap-2.5">
+          <div className="px-4 sm:px-8 py-3 sm:py-3.5 bg-navy text-paper security-watermark-dark border-b border-brass/40 flex flex-wrap items-center justify-between gap-2">
             <div className="inline-flex items-center gap-2 text-[12.5px] font-medium tracking-[0.03em] text-paper/90">
               <ShieldCheck className="w-4 h-4 text-brass-light shrink-0" />
               <span>Private Client Dossier</span>
@@ -154,9 +154,9 @@ export default async function ClientPortalPage({
           </div>
 
           {/* Holder Identity & Actions */}
-          <div className="p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-7">
-            <div className="flex flex-col sm:flex-row sm:items-center gap-6 min-w-0">
-              <div className="relative self-start shrink-0">
+          <div className="p-4 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5 lg:gap-7">
+            <div className="grid grid-cols-[auto_1fr] sm:flex sm:flex-row sm:items-center gap-x-4 gap-y-3.5 sm:gap-6 min-w-0">
+              <div className="relative self-center sm:self-start shrink-0">
                 <UserAvatar
                   userId={user.id}
                   fullName={user.fullName}
@@ -169,19 +169,44 @@ export default async function ClientPortalPage({
                   <Link
                     href="/portal/profile"
                     aria-label="Upload portrait photo"
-                    className="absolute -bottom-2.5 -right-2.5 w-9 h-9 rounded-full bg-navy text-paper ring-2 ring-surface flex items-center justify-center hover:bg-burgundy transition-colors shadow-sm"
+                    className="absolute -bottom-2 -right-2 sm:-bottom-2.5 sm:-right-2.5 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-navy text-paper ring-2 ring-surface flex items-center justify-center hover:bg-burgundy transition-colors shadow-sm"
                   >
-                    <Camera className="w-4 h-4" />
+                    <Camera className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   </Link>
                 )}
               </div>
 
-              <div className="space-y-3 min-w-0">
-                <h1 className="font-serif text-[32px] sm:text-[38px] text-navy leading-[1.08] tracking-[-0.02em]">
+              <div className="self-center sm:hidden space-y-1.5 min-w-0">
+                <h1 className="font-serif text-[27px] text-navy leading-[1.1] tracking-[-0.02em]">
+                  {user.fullName}
+                </h1>
+                <div>
+                  {hasOpenPackage ? (
+                    <span className="inline-flex items-start gap-1.5 text-[12px] text-ink-muted leading-snug">
+                      <Lock className="w-3.5 h-3.5 text-brass shrink-0 mt-0.5" />
+                      <span>Profile locked while active</span>
+                    </span>
+                  ) : (
+                    <Link
+                      href="/portal/profile"
+                      className="inline-flex items-center gap-1 text-[13px] font-medium text-navy underline underline-offset-4 decoration-brass hover:text-burgundy transition-colors"
+                    >
+                      <span>
+                        {user.avatarStorageKey
+                          ? "Edit profile details"
+                          : "Upload portrait photo"}
+                      </span>
+                    </Link>
+                  )}
+                </div>
+              </div>
+
+              <div className="col-span-2 sm:col-span-1 space-y-3 min-w-0">
+                <h1 className="hidden sm:block font-serif text-[38px] text-navy leading-[1.08] tracking-[-0.02em]">
                   {user.fullName}
                 </h1>
 
-                <ul className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[14px] text-ink-muted">
+                <ul className="flex flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-1.5 text-[13.5px] sm:text-[14px] text-ink-muted">
                   <li className="inline-flex items-center gap-1.5 min-w-0">
                     <Mail className="w-3.5 h-3.5 text-brass shrink-0" />
                     <span className="truncate">{user.email}</span>
@@ -200,7 +225,7 @@ export default async function ClientPortalPage({
                   )}
                 </ul>
 
-                <div className="pt-0.5">
+                <div className="hidden sm:block pt-0.5">
                   {hasOpenPackage ? (
                     <span className="inline-flex items-center gap-1.5 text-[13px] text-ink-muted">
                       <Lock className="w-3.5 h-3.5 text-brass shrink-0" />
@@ -224,25 +249,27 @@ export default async function ClientPortalPage({
               </div>
             </div>
 
-            {/* Purposeful Action Cluster — yields primary emphasis when focal package folio is live */}
-            <div className="flex flex-col sm:flex-row lg:flex-col items-stretch gap-2.5 shrink-0 lg:min-w-[238px]">
+            {/* Purposeful Action Cluster — compact 2-col row on mobile, stacked on desktop */}
+            <div className="grid grid-cols-2 sm:flex sm:flex-row lg:flex-col items-stretch gap-2 sm:gap-2.5 shrink-0 lg:min-w-[238px]">
               {activeApplication ? (
                 <Link
                   href={`/portal/applications/${activeApplication.id}`}
-                  className={`min-h-[46px] inline-flex items-center justify-between gap-3 px-4 py-2.5 text-[14px] font-medium rounded-[6px] active:scale-[0.98] transition-[transform,background-color,border-color] duration-150 ${
+                  className={`min-h-[46px] inline-flex items-center justify-between gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 text-[13.5px] sm:text-[14px] font-medium rounded-[6px] active:scale-[0.98] transition-[transform,background-color,border-color] duration-150 ${
                     hasFocalPackage
                       ? "bg-paper text-navy border border-stone-line hover:border-navy/45 hover:bg-paper-deep/75"
                       : "bg-navy text-paper hover:bg-navy-hover"
                   }`}
                 >
-                  <span className="truncate">
-                    Active Passport{" "}
+                  <span className="flex flex-col sm:flex-row sm:items-baseline sm:gap-1 min-w-0 leading-tight sm:leading-normal">
+                    <span className="truncate">Active Passport</span>
                     <span
-                      className={`font-mono text-[12px] ${
+                      className={`font-mono text-[11px] sm:text-[12px] truncate ${
                         hasFocalPackage ? "text-ink-muted" : "text-brass-light"
                       }`}
                     >
-                      ({activeApplication.trackingCode})
+                      <span className="hidden sm:inline">(</span>
+                      {activeApplication.trackingCode}
+                      <span className="hidden sm:inline">)</span>
                     </span>
                   </span>
                   <ArrowUpRight className="w-4 h-4 shrink-0 text-brass" />
@@ -250,24 +277,26 @@ export default async function ClientPortalPage({
               ) : (
                 <Link
                   href="/portal/apply?service=santorini-passport"
-                  className="min-h-[46px] inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-navy text-paper text-[14px] font-medium rounded-[6px] hover:bg-navy-hover active:scale-[0.98] transition-[transform,background-color] duration-150"
+                  className="min-h-[46px] inline-flex items-center justify-center gap-2 px-3.5 sm:px-5 py-2.5 bg-navy text-paper text-[13.5px] sm:text-[14px] font-medium rounded-[6px] hover:bg-navy-hover active:scale-[0.98] transition-[transform,background-color] duration-150"
                 >
                   <FilePlus2 className="w-4 h-4 shrink-0" />
-                  <span>New Passport / Visa</span>
+                  <span className="truncate">New Passport</span>
                 </Link>
               )}
 
               {activeFlight ? (
                 <Link
                   href={`/portal/flights/${activeFlight.id}`}
-                  className="min-h-[46px] inline-flex items-center justify-between gap-3 px-4 py-2.5 bg-paper text-navy text-[14px] font-medium border border-stone-line rounded-[6px] hover:border-brass hover:bg-brass-soft/45 active:scale-[0.98] transition-[transform,background-color,border-color] duration-150"
+                  className="min-h-[46px] inline-flex items-center justify-between gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 bg-paper text-navy text-[13.5px] sm:text-[14px] font-medium border border-stone-line rounded-[6px] hover:border-brass hover:bg-brass-soft/45 active:scale-[0.98] transition-[transform,background-color,border-color] duration-150"
                 >
-                  <span className="inline-flex items-center gap-2 truncate">
-                    <Plane className="w-4 h-4 text-brass shrink-0" />
-                    <span className="truncate">
-                      Active Flight{" "}
-                      <span className="font-mono text-[12px] text-ink-muted">
-                        ({activeFlight.trackingCode})
+                  <span className="inline-flex items-center gap-2 min-w-0">
+                    <Plane className="hidden sm:block w-4 h-4 text-brass shrink-0" />
+                    <span className="flex flex-col sm:flex-row sm:items-baseline sm:gap-1 min-w-0 leading-tight sm:leading-normal">
+                      <span className="truncate">Active Flight</span>
+                      <span className="font-mono text-[11px] sm:text-[12px] text-ink-muted truncate">
+                        <span className="hidden sm:inline">(</span>
+                        {activeFlight.trackingCode}
+                        <span className="hidden sm:inline">)</span>
                       </span>
                     </span>
                   </span>
@@ -276,28 +305,28 @@ export default async function ClientPortalPage({
               ) : (
                 <Link
                   href="/portal/flights/new"
-                  className="min-h-[46px] inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-surface text-navy text-[14px] font-medium border border-brass/75 rounded-[6px] hover:bg-brass-soft/60 active:scale-[0.98] transition-[transform,background-color] duration-150"
+                  className="min-h-[46px] inline-flex items-center justify-center gap-2 px-3.5 sm:px-5 py-2.5 bg-surface text-navy text-[13.5px] sm:text-[14px] font-medium border border-brass/75 rounded-[6px] hover:bg-brass-soft/60 active:scale-[0.98] transition-[transform,background-color] duration-150"
                 >
                   <Plane className="w-4 h-4 text-brass shrink-0" />
-                  <span>Book a Flight</span>
+                  <span className="truncate">Book a Flight</span>
                 </Link>
               )}
             </div>
           </div>
 
           {/* Quiet Dossier Standing Strip */}
-          <dl className="px-6 sm:px-8 py-4 bg-paper-deep/55 border-t border-stone-subtle grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 text-[13.5px]">
+          <dl className="px-4 sm:px-8 py-3.5 sm:py-4 bg-paper-deep/55 border-t border-stone-subtle grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-3 sm:gap-6 text-[13px] sm:text-[13.5px]">
             <div className="space-y-0.5 min-w-0">
-              <dt className="text-[12px] font-medium text-ink-muted">
+              <dt className="text-[11.5px] sm:text-[12px] font-medium text-ink-muted">
                 Passport &amp; Visa File
               </dt>
               <dd className="font-medium text-navy truncate">
                 {activeApplication ? (
                   <>
-                    <span className="font-mono text-[12.5px] text-burgundy">
+                    <span className="font-mono text-[12px] sm:text-[12.5px] text-burgundy">
                       {activeApplication.trackingCode}
                     </span>
-                    <span className="text-ink-muted font-normal">
+                    <span className="hidden sm:inline text-ink-muted font-normal">
                       {" — "}
                       {APPLICATION_STATUS_META[activeApplication.status].label}
                     </span>
@@ -315,11 +344,11 @@ export default async function ClientPortalPage({
               </dd>
             </div>
 
-            <div className="space-y-0.5 min-w-0">
-              <dt className="text-[12px] font-medium text-ink-muted">
+            <div className="space-y-0.5 min-w-0 col-span-2 sm:col-span-1 order-3 sm:order-2">
+              <dt className="text-[11.5px] sm:text-[12px] font-medium text-ink-muted">
                 Airline Itinerary
               </dt>
-              <dd className="font-medium text-navy truncate">
+              <dd className="font-medium text-navy sm:truncate">
                 {activeFlight ? (
                   <span>
                     {activeFlight.origin} to {activeFlight.destination}
@@ -337,8 +366,8 @@ export default async function ClientPortalPage({
               </dd>
             </div>
 
-            <div className="space-y-0.5 min-w-0">
-              <dt className="text-[12px] font-medium text-ink-muted">
+            <div className="space-y-0.5 min-w-0 order-2 sm:order-3">
+              <dt className="text-[11.5px] sm:text-[12px] font-medium text-ink-muted">
                 Settlement Standing
               </dt>
               <dd className="font-medium tabular-nums truncate">
@@ -348,7 +377,7 @@ export default async function ClientPortalPage({
                     {combinedBilling.finalTotalDisplay})
                   </span>
                 ) : combinedBilling.finalTotalDisplay ? (
-                  <span className="text-navy font-mono text-[13.5px] font-semibold">
+                  <span className="text-navy font-mono text-[13px] sm:text-[13.5px] font-semibold">
                     {combinedBilling.currency}{" "}
                     {combinedBilling.finalTotalDisplay}{" "}
                     <span className="font-sans font-normal text-ink-muted">
@@ -429,7 +458,7 @@ export default async function ClientPortalPage({
                     href={`/portal/applications/${app.id}`}
                     className="dossier-card group block bg-surface border border-stone-line rounded-[8px] overflow-hidden"
                   >
-                    <div className="p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div className="p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5 sm:gap-6">
                       <div className="flex items-start gap-4 sm:gap-5 min-w-0 flex-1">
                         {app.service.showPassportVisual &&
                           app.service.passportVisualPath && (
@@ -571,7 +600,7 @@ export default async function ClientPortalPage({
                   >
                     <div className="grid grid-cols-1 md:grid-cols-12">
                       {/* Main Flight Route Area */}
-                      <div className="md:col-span-8 lg:col-span-9 p-5 sm:p-6 space-y-4">
+                      <div className="md:col-span-8 lg:col-span-9 p-4 sm:p-6 space-y-3.5 sm:space-y-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-2.5">
                             <span className="font-mono text-[12.5px] font-semibold text-burgundy tracking-[0.04em]">
@@ -585,20 +614,23 @@ export default async function ClientPortalPage({
                           </span>
                         </div>
 
-                        {/* Route Strip */}
-                        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
-                          <h3 className="font-serif text-[22px] sm:text-[25px] tracking-[-0.015em] text-navy leading-snug">
+                        {/* Route Strip — stacked boarding-pass rhythm on mobile, horizontal bar on sm+ */}
+                        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-1 sm:gap-x-3.5 sm:gap-y-1.5">
+                          <h3 className="font-serif text-[21px] sm:text-[25px] tracking-[-0.015em] text-navy leading-snug">
                             {fl.origin}
                           </h3>
                           <span
                             aria-hidden="true"
-                            className="inline-flex items-center gap-2 text-brass shrink-0"
+                            className="inline-flex items-center gap-2 text-brass shrink-0 py-0.5 sm:py-0"
                           >
-                            <span className="w-5 sm:w-8 h-px bg-stone-line" />
-                            <Plane className="w-4 h-4 shrink-0" />
-                            <span className="w-5 sm:w-8 h-px bg-stone-line" />
+                            <span className="hidden sm:block w-8 h-px bg-stone-line" />
+                            <Plane className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                            <span className="sm:hidden text-[11.5px] font-mono uppercase tracking-[0.06em] text-ink-muted">
+                              to
+                            </span>
+                            <span className="hidden sm:block w-8 h-px bg-stone-line" />
                           </span>
-                          <span className="font-serif text-[22px] sm:text-[25px] tracking-[-0.015em] text-navy leading-snug">
+                          <span className="font-serif text-[21px] sm:text-[25px] tracking-[-0.015em] text-navy leading-snug">
                             {fl.destination}
                           </span>
                         </div>
@@ -635,7 +667,7 @@ export default async function ClientPortalPage({
                       </div>
 
                       {/* Boarding-Pass Fare Stub */}
-                      <div className="md:col-span-4 lg:col-span-3 p-5 sm:p-6 bg-paper-deep/50 border-t md:border-t-0 md:border-l border-dashed border-stone-line flex flex-row md:flex-col items-center md:items-end justify-between gap-3">
+                      <div className="md:col-span-4 lg:col-span-3 p-4 sm:p-6 bg-paper-deep/50 border-t md:border-t-0 md:border-l border-dashed border-stone-line flex flex-row md:flex-col items-center md:items-end justify-between gap-3">
                         <div className="md:text-right space-y-0.5">
                           <p className="text-[11.5px] font-medium text-ink-muted">
                             {fl.invoiceAmount ? "Fare quote" : "Quote status"}

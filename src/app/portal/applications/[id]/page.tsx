@@ -183,7 +183,7 @@ export default async function ClientApplicationDetailPage({
 
         {/* OFFICIAL DOSSIER HEADER FOLIO */}
         <section className="bg-surface rounded-[10px] overflow-hidden folio-shadow">
-          <div className="px-6 sm:px-8 py-3.5 bg-navy text-paper security-watermark-dark border-b border-brass/40 flex flex-wrap items-center justify-between gap-2.5">
+          <div className="px-4 sm:px-8 py-3 sm:py-3.5 bg-navy text-paper security-watermark-dark border-b border-brass/40 flex flex-wrap items-center justify-between gap-2">
             <div className="inline-flex items-center gap-2 text-[12.5px] font-medium tracking-[0.03em] text-paper/90">
               <ShieldCheck className="w-4 h-4 text-brass-light shrink-0" />
               <span>Consular Dossier</span>
@@ -193,9 +193,9 @@ export default async function ClientApplicationDetailPage({
             </span>
           </div>
 
-          <div className="p-6 sm:p-8 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-              <div className="flex flex-col sm:flex-row sm:items-center gap-5 min-w-0">
+          <div className="p-4 sm:p-8 space-y-5 sm:space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-5">
+              <div className="flex flex-row items-center gap-4 sm:gap-5 min-w-0">
                 <UserAvatar
                   userId={application.user.id}
                   fullName={application.fullName}
@@ -204,16 +204,14 @@ export default async function ClientApplicationDetailPage({
                   size="portrait"
                   variant="portrait"
                 />
-                <div className="space-y-1.5 min-w-0">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <h1 className="font-serif text-[28px] sm:text-[34px] tracking-[-0.02em] text-navy leading-[1.12]">
-                      {application.service.name}
-                    </h1>
-                  </div>
-                  <p className="text-[15px] text-navy font-medium">
+                <div className="space-y-1 sm:space-y-1.5 min-w-0">
+                  <h1 className="font-serif text-[24px] sm:text-[34px] tracking-[-0.02em] text-navy leading-[1.12]">
+                    {application.service.name}
+                  </h1>
+                  <p className="text-[14.5px] sm:text-[15px] text-navy font-medium">
                     {application.fullName}
                   </p>
-                  <p className="text-[13.5px] text-ink-muted tabular-nums">
+                  <p className="text-[13px] sm:text-[13.5px] text-ink-muted tabular-nums">
                     Submitted {formatDate(application.createdAt)} · Updated{" "}
                     {formatDate(application.updatedAt)}
                   </p>
