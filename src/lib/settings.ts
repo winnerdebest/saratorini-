@@ -7,7 +7,7 @@ export const DEFAULT_AGENCY_SETTING: Omit<AgencySetting, "updatedAt"> = {
   tagline:
     "Helping travelers get Santorini & international passports, visas, and flights booked without the stress.",
   whatsappNumber: "+15550192834",
-  supportEmail: "desk@santoriniconsular.com",
+  supportEmail: "SantoriniExpressAssist@gmail.com",
   supportPhone: "+1 (555) 019-2834",
   officeHours: "Mon–Sat · 08:30–19:00 UTC",
   defaultInvoiceNote:
@@ -19,7 +19,14 @@ export async function getAgencySettings() {
     const setting = await prisma.agencySetting.findUnique({
       where: { id: "default" },
     });
-    return setting ?? DEFAULT_AGENCY_SETTING;
+    if (!setting) {
+      return DEFAULT_AGENCY_SETTING;
+    }
+    return {
+      ...setting,
+      supportEmail:
+        setting.supportEmail.trim() || DEFAULT_AGENCY_SETTING.supportEmail,
+    };
   } catch {
     return DEFAULT_AGENCY_SETTING;
   }

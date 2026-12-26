@@ -23,7 +23,7 @@ async function main() {
       tagline:
         "Passports, international visas, and private airline coordination—handled with quiet precision.",
       whatsappNumber: "+15550192834",
-      supportEmail: "desk@santoriniconsular.com",
+      supportEmail: "SantoriniExpressAssist@gmail.com",
       supportPhone: "+1 (555) 019-2834",
       officeHours: "Mon–Sat · 08:30–19:00 UTC",
       defaultInvoiceNote:

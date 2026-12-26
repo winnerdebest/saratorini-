@@ -74,7 +74,7 @@ model AgencySetting {
   agencyName         String   @default("Santorini Consular & Travel")
   tagline            String   @default("Passports, visas, and private airline coordination—handled with quiet precision.")
   whatsappNumber     String   @default("+15550192834")
-  supportEmail       String   @default("desk@santoriniconsular.com")
+  supportEmail       String   @default("SantoriniExpressAssist@gmail.com")
   supportPhone       String   @default("+1 (555) 019-2834")
   officeHours        String   @default("Mon–Sat · 08:30–19:00 UTC")
   defaultInvoiceNote String   @default("Invoices are issued only after a consular officer reviews your submitted documents and confirms eligibility.")

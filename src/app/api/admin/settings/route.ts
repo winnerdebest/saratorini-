@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { DEFAULT_AGENCY_SETTING } from "@/lib/settings";
 import { Role } from "@prisma/client";
 
 export async function PATCH(req: NextRequest) {
@@ -10,14 +11,17 @@ export async function PATCH(req: NextRequest) {
   }
 
   try {
-    const body = await req.json();
+    const body = (await req.json()) as Record<string, unknown>;
+    const supportEmail =
+      String(body.supportEmail || "").trim() ||
+      DEFAULT_AGENCY_SETTING.supportEmail;
     const updated = await prisma.agencySetting.upsert({
       where: { id: "default" },
       update: {
         agencyName: String(body.agencyName || "Santorini Consular & Travel").trim(),
         tagline: String(body.tagline || "").trim(),
         whatsappNumber: String(body.whatsappNumber || "").trim(),
-        supportEmail: String(body.supportEmail || "").trim(),
+        supportEmail,
         supportPhone: String(body.supportPhone || "").trim(),
         officeHours: String(body.officeHours || "").trim(),
         defaultInvoiceNote: String(body.defaultInvoiceNote || "").trim(),
@@ -27,7 +31,7 @@ export async function PATCH(req: NextRequest) {
         agencyName: String(body.agencyName || "Santorini Consular & Travel").trim(),
         tagline: String(body.tagline || "").trim(),
         whatsappNumber: String(body.whatsappNumber || "").trim(),
-        supportEmail: String(body.supportEmail || "").trim(),
+        supportEmail,
         supportPhone: String(body.supportPhone || "").trim(),
         officeHours: String(body.officeHours || "").trim(),
         defaultInvoiceNote: String(body.defaultInvoiceNote || "").trim(),
