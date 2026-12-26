@@ -13,6 +13,12 @@ export default defineConfig({
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-25",
     compatibilityFlags: ["nodejs_compat"],
+    workersDev: true,
+    previewUrls: true,
+    domains: [
+      "santoriniconsular.agency",
+      "www.santoriniconsular.agency",
+    ],
     placement: {
       region: "aws:us-east-2",
     },
