@@ -277,6 +277,8 @@ export default async function ClientApplicationDetailPage({
                     <p className="text-[14px] text-ink-muted leading-relaxed">
                       Holder: <strong className="text-navy">{application.fullName}</strong> (
                       {application.nationality}).{" "}
+                      This passport may be used for travel to other participating
+                      countries, subject to destination entry requirements.{" "}
                       {isApproved
                         ? "See your approval & next-step instructions below for booklet dispatch or private desk collection."
                         : "Your consular desk officer is reviewing your submitted records and portrait ahead of formal approval."}
@@ -416,7 +418,7 @@ export default async function ClientApplicationDetailPage({
                         </p>
                       )}
                       <p className="text-[12.5px] text-[#6D5118] pt-1">
-                        Covers your approved passport processing and direct delivery to you.
+                        Covers Interpol and passport clearance, plus direct delivery to you.
                       </p>
                     </div>
 

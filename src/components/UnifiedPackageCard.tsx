@@ -115,9 +115,9 @@ export function UnifiedPackageCard({
               <p className="text-[14.5px] text-navy leading-relaxed">
                 {summary.approvalSummary ||
                   (passportApproved && flightApproved
-                    ? "Everything has passed our team's review. Your combined invoice on the right covers both your flight ticket and your physical passport, which will be delivered directly to you once payment is confirmed."
+                    ? "Everything has passed our team's review. Your combined invoice on the right covers Interpol and passport clearance, plus direct delivery of your physical Santorini Passport and confirmed flight ticket once payment is confirmed."
                     : passportApproved
-                    ? "Your passport has passed review and is ready for dispatch. Settle the invoice on the right so your passport can be delivered directly to you."
+                    ? "Your passport has passed review and is ready for dispatch. Your invoice on the right covers Interpol and passport clearance, plus direct delivery of your Santorini Passport once payment is confirmed."
                     : "Your flight itinerary has been reviewed and approved. Settle the invoice on the right so we can issue and deliver your official flight ticket.")}
               </p>
             </div>
@@ -135,8 +135,10 @@ export function UnifiedPackageCard({
                   Santorini Passport &amp; Delivery Included
                 </p>
                 <p className="text-[13.5px] text-ink-muted leading-relaxed">
-                  Once payment is confirmed, your approved Santorini Passport is
-                  prepared for secure courier delivery directly to your address
+                  Your approved Santorini Passport may be used for travel to
+                  other participating countries and is prepared for secure
+                  courier delivery directly to your address once payment is
+                  confirmed
                   {hasFlight ? " alongside your confirmed airline e-ticket." : "."}
                 </p>
               </div>
@@ -168,7 +170,7 @@ export function UnifiedPackageCard({
                           {item.trackingCode} ·{" "}
                           {item.kind === "flight"
                             ? "Confirmed flight ticket"
-                            : "Passport processing & direct delivery"}
+                            : "Interpol & passport clearance, with direct delivery"}
                         </p>
                       </div>
                     </div>
@@ -211,9 +213,9 @@ export function UnifiedPackageCard({
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 text-verified shrink-0 mt-0.5" />
                     <span>
-                      Your <strong className="text-navy">approved passport</strong>,
-                      which will be{" "}
-                      <strong className="text-navy">delivered directly to you</strong>
+                      <strong className="text-navy">Interpol and passport clearance</strong>,
+                      plus{" "}
+                      <strong className="text-navy">direct delivery to you</strong>
                     </span>
                   </li>
                 )}
@@ -259,7 +261,9 @@ export function UnifiedPackageCard({
 
                 <div className="p-4 bg-brass-soft border border-brass/60 rounded-[4px] flex items-baseline justify-between gap-3">
                   <span className="font-mono text-[12px] uppercase tracking-[0.08em] text-[#6D5118] font-semibold">
-                    {summary.isPaid ? "Total Paid" : "Total Due"}
+                    {summary.isPaid
+                      ? "Total Paid"
+                      : "Outstanding clearance before flight"}
                   </span>
                   <span className="font-mono text-[26px] font-semibold text-navy tabular-nums">
                     {summary.currency} {summary.finalTotalDisplay}
